@@ -1,6 +1,7 @@
 "use strict";
 
 globalThis.AntiAI.YouTubeFeed = class YouTubeFeed {
+  #notices = new globalThis.AntiAI.VideoNotices();
   #cards = new Map();
   #near = new Set();
   #cache = new Map();
@@ -8,8 +9,8 @@ globalThis.AntiAI.YouTubeFeed = class YouTubeFeed {
   #observer;
   #enabled = false;
   #blockedUntil = 0;
-  #selector =
-    "ytd-rich-item-renderer,ytd-video-renderer,ytd-compact-video-renderer,ytd-grid-video-renderer,ytd-reel-item-renderer,yt-lockup-view-model,ytm-shorts-lockup-view-model,ytd-playlist-video-renderer";
+  static cards =
+    "ytd-rich-item-renderer,ytd-video-renderer,ytd-compact-video-renderer,ytd-grid-video-renderer,ytd-reel-item-renderer,yt-lockup-view-model,ytm-shorts-lockup-view-model,ytd-playlist-video-renderer,ytm-shorts-lockup-view-model-v2";
 
   constructor(refresh) {
     this.refresh = refresh;
@@ -76,13 +77,18 @@ globalThis.AntiAI.YouTubeFeed = class YouTubeFeed {
     return /^[a-zA-Z0-9_-]{11}$/.test(id || "") ? id : null;
   }
 
-  detect(root) {
+  detect(root, excluded = new Set()) {
     if (!this.#enabled) return [];
     const hidden = [];
+    const notices = new Map();
+    const add = (host, id, reason, player = false) =>
+      notices.set(host, { key: id + ":" + reason, reason, player });
+
     const next = new Map();
-    for (const card of root.querySelectorAll(this.#selector)) {
+    for (const card of root.querySelectorAll(YouTubeFeed.cards)) {
       if (
-        card.parentElement?.closest(this.#selector) ||
+        excluded.has(card) ||
+        card.parentElement?.closest(YouTubeFeed.cards) ||
         card.closest("ytd-ad-slot-renderer")
       )
         continue;
@@ -90,8 +96,45 @@ globalThis.AntiAI.YouTubeFeed = class YouTubeFeed {
       if (!id) continue;
       next.set(card, id);
       if (!this.#cards.has(card)) this.#observer.observe(card);
-      if (this.#cache.get(id) === true) hidden.push(card);
+      const result = this.#cache.get(id);
+      if (result === true) hidden.push(card);
+      else if (result) add(card, id, result);
+      else {
+        const text = card.querySelector(
+          "#video-title,h3,.yt-lockup-metadata-view-model__title",
+        )?.textContent;
+        if (
+          text &&
+          (globalThis.AntiAI.VideoEvidence.topics.test(text) ||
+            globalThis.AntiAI.YouTubeTopics?.matches(text))
+        )
+          add(card, id, "topic");
+      }
     }
+    for (const watch of root.querySelectorAll(
+      "ytd-watch-flexy[video-id],ytd-reel-video-renderer[video-id]",
+    )) {
+      const id = watch.getAttribute("video-id");
+      const player = watch.querySelector(
+        "#player-container-outer,#player-container-inner,#movie_player,#player-container,#player",
+      );
+      if (!player || excluded.has(player) || !/^[-_a-zA-Z0-9]{11}$/.test(id))
+        continue;
+      next.set(player, id);
+      if (!this.#cards.has(player)) this.#observer.observe(player);
+      const title = watch.querySelector(
+        "ytd-watch-metadata h1,yt-reel-metapanel-view-model h2",
+      )?.textContent;
+      const reason = this.#cache.get(id);
+      if (reason) add(player, id, reason === true ? "badge" : reason, true);
+      else if (
+        title &&
+        (globalThis.AntiAI.VideoEvidence.topics.test(title) ||
+          globalThis.AntiAI.YouTubeTopics?.matches(title))
+      )
+        add(player, id, "topic", true);
+    }
+    this.#notices.sync(notices);
     for (const card of this.#cards.keys())
       if (!next.has(card)) {
         this.#observer.unobserve(card);
@@ -133,8 +176,18 @@ globalThis.AntiAI.YouTubeFeed = class YouTubeFeed {
       });
       if (response.status === 429 || response.status === 403)
         this.#blockedUntil = Date.now() + 300000;
-      if (response.ok)
-        marked = YouTubeFeed.readBadge(await response.text(), id);
+      if (response.ok) {
+        const html = await response.text();
+        marked = YouTubeFeed.readBadge(html, id);
+        if (!marked)
+          marked = globalThis.AntiAI.VideoEvidence.metadata(html, id);
+      }
+      if (
+        (!marked || marked === "tags") &&
+        response.ok &&
+        (await globalThis.AntiAI.VideoEvidence.thumbnail(id, controller.signal))
+      )
+        marked = "image";
     } catch {
       // Inaccessible metadata is not evidence that a video is AI-generated.
     } finally {
@@ -149,6 +202,7 @@ globalThis.AntiAI.YouTubeFeed = class YouTubeFeed {
   }
 
   clear() {
+    this.#notices.sync(new Map());
     this.#observer.disconnect();
     this.#near.clear();
     this.#cards.clear();

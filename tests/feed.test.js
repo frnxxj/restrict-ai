@@ -56,7 +56,7 @@ async function fixture(t) {
       onChanged: { addListener() {} },
     },
   };
-  for (const name of ["video-labels", "youtube-feed"])
+  for (const name of ["video-labels", "video-evidence", "youtube-feed"])
     w.eval(
       readFileSync(
         path.join(__dirname, "../extension/platforms", name + ".js"),
@@ -133,4 +133,51 @@ test("Switching off cancels pending requests", async (t) => {
   enter();
   feed.clear();
   assert.ok(signal.aborted);
+});
+test("JPEG generation hints require a metadata segment", async (t) => {
+  const { w } = await fixture(t);
+  const data = Buffer.from('xmp:CreatorTool="ComfyUI"');
+  const jpeg = Uint8Array.from([
+    255,
+    216,
+    255,
+    225,
+    0,
+    data.length + 2,
+    ...data,
+    255,
+    217,
+  ]);
+  assert.ok(w.AntiAI.VideoEvidence.image(jpeg));
+  jpeg[3] = 218;
+  assert.equal(w.AntiAI.VideoEvidence.image(jpeg), false);
+});
+test("Weak evidence gives dismissible notices and no hidden cards", async (t) => {
+  const { w, feed, doc, enter } = await fixture(t);
+  const metadata =
+    "<script>var ytInitialPlayerResponse = " +
+    JSON.stringify({
+      videoDetails: {
+        videoId: first,
+        shortDescription: "Обложка создана с помощью ИИ",
+      },
+    }) +
+    ";</script>";
+  assert.equal(w.AntiAI.VideoEvidence.metadata(metadata, first), "cover");
+  assert.equal(w.AntiAI.VideoEvidence.metadata(metadata, other), null);
+  w.fetch = async () => ({
+    ok: true,
+    text: async () => html(first, "Verified") + metadata,
+  });
+  feed.detect(doc);
+  enter();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(feed.detect(doc).length, 0);
+  assert.equal(doc.querySelectorAll(".antiai-notice").length, 2);
+  doc.querySelector(".antiai-notice").click();
+  feed.detect(doc);
+  assert.equal(doc.querySelectorAll(".antiai-notice").length, 1);
+  doc.querySelector("ytd-video-renderer a").href = "/watch?v=" + other;
+  feed.detect(doc);
+  assert.equal(doc.querySelectorAll(".antiai-notice").length, 0);
 });

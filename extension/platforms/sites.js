@@ -115,12 +115,17 @@
       "chip-style",
       "data-mode",
       "title",
+      "alt",
       "data-e2e",
       "video-id",
     ],
     site[0],
     videos,
   );
+  if (location.hostname === "www.youtube.com")
+    detectors.push(
+      new globalThis.AntiAI.YouTubeTopics(() => controller.schedule()),
+    );
   if (location.hostname === "www.youtube.com" && window.IntersectionObserver)
     detectors.push(
       new globalThis.AntiAI.YouTubeFeed(() => controller.schedule()),

@@ -29,6 +29,12 @@ class PopupController {
         extra.disabled = false;
       }
     };
+    const topics = document.getElementById("topics");
+    topics.checked =
+      (await browser.storage.local.get("youtubeTopics")).youtubeTopics !==
+      false;
+    topics.disabled = false;
+    topics.onchange = () => this.#save({ youtubeTopics: topics.checked });
     const feed = document.getElementById("feed");
     feed.checked = (await browser.storage.local.get("feed")).feed !== false;
     feed.disabled = false;

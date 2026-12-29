@@ -382,3 +382,43 @@ test("closing the glass notice keeps the video covered and silent", async (t) =>
   p.doc.querySelector(".antiai-open").click();
   assert.equal(await p.count(), 0);
 });
+test("YouTube Shorts screenshot: three AI topics hidden and three unrelated videos kept", async (t) => {
+  const titles = [
+    "Что случилось с Google Antigravity",
+    "twitch: dangerlyoha...",
+    "Cloude только что убил MCP",
+    "I GOT THE OWNER'S STYLE in Volleyball Legends!",
+    "ТИНКЕР ВЕРНУТ ВСЕ СКИЛЫ?",
+    "Claude Fable 5.2 просто взял и написал Windows?",
+  ];
+  const p = await page(
+    t,
+    titles
+      .map(
+        (title, i) =>
+          `<ytd-rich-item-renderer id="clip${i}"><ytm-shorts-lockup-view-model-v2><h3>${title}</h3></ytm-shorts-lockup-view-model-v2></ytd-rich-item-renderer>`,
+      )
+      .join(""),
+    true,
+    "https://www.youtube.com/",
+  );
+  assert.equal(await p.count(), 3);
+  assert.deepEqual(
+    titles.map((_, i) => p.visible("#clip" + i)),
+    [false, true, false, true, true, false],
+  );
+  p.toggle(false);
+  assert.equal(await p.count(), 0);
+});
+test("Topic filters only the title of standard cards and handles title replacement", async (t) => {
+  const p = await page(
+    t,
+    "<ytd-video-renderer><h3>Claude Monet</h3><span>ChatGPT</span></ytd-video-renderer>",
+    true,
+    "https://www.youtube.com/",
+  );
+  assert.equal(await p.count(), 0);
+  p.doc.querySelector("h3").textContent = "Новости нейросетей";
+  await Promise.resolve();
+  assert.equal(await p.count(), 1);
+});

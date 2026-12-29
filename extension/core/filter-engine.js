@@ -14,7 +14,7 @@ globalThis.AntiAI.FilterEngine = class FilterEngine {
   scan(root) {
     const next = new Set();
     for (const detector of this.detectors) {
-      for (const element of detector.detect(root)) {
+      for (const element of detector.detect(root, next)) {
         if (element.isConnected) next.add(element);
       }
     }
