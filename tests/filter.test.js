@@ -341,3 +341,30 @@ test("spoiler keeps the player size, reveals once and resets on the next video",
   p.toggle(false);
   assert.ok(!overlay() && !player.hasAttribute("data-antiai-covered"));
 });
+test("AI video starts at zero volume and the prior volume returns after navigation", async (t) => {
+  const p = await page(
+    t,
+    '<ytd-watch-flexy><div id="movie_player"><video></video></div><ytd-watch-metadata></ytd-watch-metadata></ytd-watch-flexy>',
+    true,
+    "https://www.youtube.com/watch?v=test",
+  );
+  const video = p.doc.querySelector("video");
+  video.volume = 0.64;
+  const meta = p.doc.querySelector("ytd-watch-metadata");
+  meta.innerHTML =
+    '<badge-shape aria-label="AI: Content was made with AI">AI</badge-shape>';
+  await Promise.resolve();
+  await p.count();
+  const button = p.doc.querySelector("[data-antiai-spoiler]");
+  assert.equal(
+    button.querySelector("strong").textContent,
+    "THIS VIDEO MAKE BY AI",
+  );
+  assert.equal(video.volume, 0);
+  button.click();
+  assert.equal(video.volume, 0);
+  meta.replaceChildren();
+  await Promise.resolve();
+  await p.count();
+  assert.equal(video.volume, 0.64);
+});

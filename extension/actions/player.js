@@ -111,6 +111,20 @@
       );
     }
 
+    #silence(video, state) {
+      if (!state.volumes.has(video)) state.volumes.set(video, video.volume);
+      if (video.volume !== 0) video.volume = 0;
+    }
+
+    #syncVideos(el, state) {
+      const videos = el.matches("video") ? [el] : el.querySelectorAll("video");
+      for (const video of videos) {
+        if (state.volumes.has(video)) continue;
+        this.#silence(video, state);
+        if (!video.paused) video.pause();
+      }
+    }
+
     update(el) {
       const state = this.#states.get(el);
       if (
@@ -120,7 +134,7 @@
       ) {
         this.restore(el);
         this.apply(el);
-      }
+      } else if (state && !state.revealed) this.#syncVideos(el, state);
     }
 
     apply(el) {
@@ -136,8 +150,33 @@
       button.setAttribute("data-antiai-spoiler", "");
       button.setAttribute("aria-label", "Показать видео с пометкой ИИ");
       const canvas = document.createElement("canvas");
-      button.append(canvas);
-      const state = { button, host, key: this.#key(el), revealed: false };
+      const warning = document.createElement("span");
+      warning.className = "antiai-warning";
+      const icon = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg",
+      );
+      icon.setAttribute("viewBox", "0 0 24 24");
+      icon.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS(icon.namespaceURI, "path");
+      path.setAttribute(
+        "d",
+        "M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3Z M12 9v5 M12 17.4v.1",
+      );
+      icon.append(path);
+      const title = document.createElement("strong");
+      title.textContent = "THIS VIDEO MAKE BY AI";
+      const hint = document.createElement("span");
+      hint.textContent = "Нажмите, чтобы открыть без звука";
+      warning.append(icon, title, hint);
+      button.append(canvas, warning);
+      const state = {
+        button,
+        host,
+        key: this.#key(el),
+        revealed: false,
+        volumes: new Map(),
+      };
       this.#states.set(el, state);
       if (getComputedStyle(host).position === "static")
         host.setAttribute("data-antiai-relative", "");
@@ -146,13 +185,13 @@
       if (window.ResizeObserver && window.IntersectionObserver)
         state.dust = new Dust(canvas);
       state.pause = (e) => {
-        if (e.target.localName === "video") e.target.pause();
+        if (e.target.localName !== "video") return;
+        this.#silence(e.target, state);
+        if (e.type === "play") e.target.pause();
       };
-      el.addEventListener("play", state.pause, true);
-      for (const video of el.matches("video")
-        ? [el]
-        : el.querySelectorAll("video"))
-        if (!video.paused) video.pause();
+      for (const type of ["play", "volumechange", "loadedmetadata"])
+        el.addEventListener(type, state.pause, true);
+      this.#syncVideos(el, state);
       for (const type of [
         "pointerdown",
         "mousedown",
@@ -165,23 +204,44 @@
       button.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        state.revealed = true;
-        this.#remove(el, state);
+        if (state.revealed || state.timer) return;
+        if (!window.matchMedia) {
+          this.#remove(el, state);
+          return;
+        }
+        const duration = window.matchMedia("(prefers-reduced-motion: reduce)")
+          .matches
+          ? 220
+          : 580;
+        host.setAttribute("data-antiai-revealing", "");
+        button.addEventListener("transitionend", (event) => {
+          if (event.target === button && event.propertyName === "opacity")
+            this.#remove(el, state);
+        });
+        state.timer = setTimeout(() => this.#remove(el, state), duration + 100);
       });
     }
 
     #remove(el, state) {
+      if (state.revealed) return;
+      state.revealed = true;
+      clearTimeout(state.timer);
+      state.host.removeAttribute("data-antiai-revealing");
       state.dust?.destroy();
       state.button.remove();
       state.host.removeAttribute("data-antiai-relative");
       state.host.removeAttribute("data-antiai-covered");
-      el.removeEventListener("play", state.pause, true);
+      for (const type of ["play", "volumechange", "loadedmetadata"])
+        el.removeEventListener(type, state.pause, true);
     }
 
     restore(el) {
       const state = this.#states.get(el);
       if (!state) return super.restore(el);
       if (!state.revealed) this.#remove(el, state);
+      for (const [video, volume] of state.volumes) {
+        if (video.volume === 0) video.volume = volume;
+      }
       this.#states.delete(el);
     }
   };
