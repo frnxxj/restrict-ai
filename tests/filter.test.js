@@ -116,3 +116,36 @@ test("two detectors share one action without repeated DOM writes", async (t) => 
     ["restore", target],
   ]);
 });
+
+test("AI Mode disappears with its tab wrapper, leaving other tabs and results", async (t) => {
+  const p = await page(
+    t,
+    `<div id="hdtb"><ul>
+    <li id="mode"><a href="/search?q=x&udm=50"><span>Режим ИИ</span></a></li>
+    <li id="all"><a href="/search?q=x">Все</a></li>
+    <li id="images"><a href="/search?q=x&udm=2">Картинки</a></li>
+    </ul></div><a id="result" href="https://example.org/search?udm=50">Режим ИИ</a>`,
+  );
+  assert.equal(await p.count(), 1);
+  assert.ok(!p.visible("#mode"));
+  for (const id of ["#all", "#images", "#result", "#hdtb"])
+    assert.ok(p.visible(id));
+  p.toggle(false);
+  assert.ok(p.visible("#mode"));
+});
+
+test("dynamically rendered AI Mode and changing tab URLs", async (t) => {
+  const p = await page(t, '<nav><a href="/search?udm=2">Другие</a></nav>');
+  const nav = p.doc.querySelector("nav");
+  nav.insertAdjacentHTML(
+    "beforeend",
+    '<button role="tab" aria-label="AI Mode"></button>',
+  );
+  nav.firstChild.href = "/search?udm=50";
+  await Promise.resolve();
+  assert.equal(await p.count(), 2);
+  nav.firstChild.href = "/search?udm=500";
+  await Promise.resolve();
+  assert.equal(await p.count(), 1);
+  assert.ok(p.visible("nav a"));
+});

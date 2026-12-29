@@ -3,12 +3,13 @@ if (location.pathname === "/search") {
   const {
     FilterEngine,
     GoogleOverviewDetector,
+    GoogleAiModeDetector,
     HideAction,
     Settings,
     PageController,
   } = globalThis.AntiAI;
   const engine = new FilterEngine(
-    [new GoogleOverviewDetector()],
+    [new GoogleOverviewDetector(), new GoogleAiModeDetector()],
     new HideAction(),
   );
   new PageController(engine, new Settings(browser.storage), browser.runtime, [
@@ -17,5 +18,6 @@ if (location.pathname === "/search") {
     "data-async-type",
     "role",
     "data-attrid",
+    "href",
   ]).start();
 }

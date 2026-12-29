@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AntiAI",
-  "version": "0.1.0",
-  "description": "Скрывает блок «Обзор от ИИ» в Google Поиске. Обработка выполняется в браузере.",
+  "version": "0.2.0",
+  "description": "Скрывает «Обзор от ИИ» и вкладку «Режим ИИ» в Google Поиске. Обработка выполняется в браузере.",
   "browser_specific_settings": {
     "gecko": {
       "id": "google-overview@antiai.local",
@@ -39,6 +39,7 @@
         "core/page-controller.js",
         "actions/hide.js",
         "platforms/google/overview-detector.js",
+        "platforms/google/ai-mode-detector.js",
         "platforms/google/start.js"
       ],
       "css": ["actions/hide.css"],
