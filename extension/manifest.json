@@ -3,12 +3,46 @@
   "name": "AntiAI",
   "version": "0.1.0",
   "description": "Скрывает блок «Обзор от ИИ» в Google Поиске. Обработка выполняется в браузере.",
-  "browser_specific_settings": {"gecko": {"id": "google-overview@antiai.local", "strict_min_version": "140.0", "data_collection_permissions":{"required":["none"]}}},
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "google-overview@antiai.local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
   "permissions": ["storage"],
-  "icons": {"48":"icon.svg","96":"icon.svg"},
-  "action": {"default_icon":"icon.svg","default_title":"AntiAI · Google Поиск","default_popup":"popup.html"},
-  "content_scripts": [{
-    "matches": ["https://www.google.com/search*","https://www.google.ru/search*","https://www.google.kz/search*","https://www.google.by/search*","https://www.google.com.ua/search*","https://www.google.de/search*","https://www.google.co.uk/search*"],
-    "js": ["filter.js"], "css": ["filter.css"], "run_at":"document_start"
-  }]
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
+  "action": {
+    "default_icon": "icon.svg",
+    "default_title": "AntiAI · Google Поиск",
+    "default_popup": "popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.google.com/search*",
+        "https://www.google.ru/search*",
+        "https://www.google.kz/search*",
+        "https://www.google.by/search*",
+        "https://www.google.com.ua/search*",
+        "https://www.google.de/search*",
+        "https://www.google.co.uk/search*"
+      ],
+      "js": [
+        "shared/settings.js",
+        "core/filter-engine.js",
+        "core/page-controller.js",
+        "actions/hide.js",
+        "platforms/google/overview-detector.js",
+        "platforms/google/start.js"
+      ],
+      "css": ["actions/hide.css"],
+      "run_at": "document_start"
+    }
+  ]
 }

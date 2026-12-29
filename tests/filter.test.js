@@ -1,0 +1,118 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const { JSDOM } = require("jsdom");
+const manifest = require("../extension/manifest.json");
+const read = (file) =>
+  readFileSync(join(__dirname, "../extension", file), "utf8");
+
+async function page(t, html, enabled = true) {
+  const { window } = new JSDOM(html, {
+    url: "https://www.google.com/search?q=test",
+    runScripts: "outside-only",
+    pretendToBeVisual: true,
+  });
+  t.after(() => {
+    change?.({ enabled: { newValue: false } }, "local");
+    window.close();
+  });
+  let change, message;
+  window.browser = {
+    storage: {
+      local: { get: async () => ({ enabled }) },
+      onChanged: { addListener: (fn) => (change = fn) },
+    },
+    runtime: { onMessage: { addListener: (fn) => (message = fn) } },
+  };
+  const entry = manifest.content_scripts[0];
+  for (const css of entry.css) {
+    const style = window.document.createElement("style");
+    style.textContent = read(css);
+    window.document.head.append(style);
+  }
+  for (const file of entry.js) window.eval(read(file));
+  const count = async () => (await message({ type: "status" })).count;
+  await count();
+  return {
+    api: window.AntiAI,
+    doc: window.document,
+    count,
+    visible: (selector) =>
+      window.getComputedStyle(window.document.querySelector(selector))
+        .display !== "none",
+    toggle: (value) => change({ enabled: { newValue: value } }, "local"),
+  };
+}
+
+test("Russian and English cards are reversible, ordinary results stay visible", async (t) => {
+  const p = await page(
+    t,
+    '<div data-mcpr id="ru"><h1>Обзор от ИИ</h1></div><section id="en"><h2>AI Overview</h2></section><div data-mcpr id="link"><a href="#"><span>AI Overview</span></a></div>',
+  );
+  assert.equal(await p.count(), 2);
+  assert.ok(!p.visible("#ru") && !p.visible("#en") && p.visible("#link"));
+  p.toggle(false);
+  assert.equal(await p.count(), 0);
+  assert.ok(p.visible("#ru") && p.visible("#en"));
+});
+
+test("disabled at startup, nested matches counted once", async (t) => {
+  const p = await page(
+    t,
+    "<div data-mcpr><div data-mcpr><span>AI Overview</span></div></div>",
+    false,
+  );
+  assert.equal(await p.count(), 0);
+  p.toggle(true);
+  assert.equal(await p.count(), 1);
+});
+
+test("dynamic insertion, reuse and removal", async (t) => {
+  const p = await page(t, "<main></main>");
+  const card = p.doc.createElement("section");
+  card.innerHTML = "<h2>AI Overview</h2>";
+  p.doc.body.append(card);
+  await Promise.resolve();
+  assert.equal(await p.count(), 1);
+  card.firstChild.textContent = "Other";
+  await Promise.resolve();
+  assert.equal(await p.count(), 0);
+  assert.ok(p.visible("section"));
+  card.firstChild.setAttribute("aria-label", "Обзор от ИИ");
+  await Promise.resolve();
+  assert.equal(await p.count(), 1);
+  card.remove();
+  await Promise.resolve();
+  assert.equal(await p.count(), 0);
+});
+
+test("containers with ordinary results are protected", async (t) => {
+  const p = await page(
+    t,
+    '<div id="search" data-mcpr><h1>AI Overview</h1></div><section><h2>AI Overview</h2><div class="tF2Cxc">Result</div></section>',
+  );
+  assert.equal(await p.count(), 0);
+});
+
+test("two detectors share one action without repeated DOM writes", async (t) => {
+  const { api, doc } = await page(t, "<article></article>");
+  const target = doc.querySelector("article");
+  const calls = [];
+  const engine = new api.FilterEngine(
+    [{ detect: () => [target] }, { detect: () => [target] }],
+    {
+      apply: (el) => calls.push(["apply", el]),
+      restore: (el) => calls.push(["restore", el]),
+    },
+  );
+  engine.scan(doc);
+  engine.scan(doc);
+  assert.equal(engine.count, 1);
+  engine.clear();
+  engine.clear();
+  assert.deepEqual(calls, [
+    ["apply", target],
+    ["restore", target],
+  ]);
+});

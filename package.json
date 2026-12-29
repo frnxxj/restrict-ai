@@ -1,0 +1,13 @@
+{
+  "name": "restrict-ai",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
