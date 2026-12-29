@@ -1,6 +1,6 @@
 # Restrict AI
 
-**AntiAI 0.4.0** — расширение для Firefox 140 и новее. Скрывает видео с маркировкой ИИ, ИИ-обзоры, вкладки и кнопки ассистентов. Общий переключатель возвращает скрытые элементы без перезагрузки.
+**AntiAI 0.4.1** — расширение для Firefox 140 и новее. Скрывает видео с маркировкой ИИ, ИИ-обзоры, вкладки и кнопки ассистентов. Общий переключатель возвращает скрытые элементы без перезагрузки.
 
 ![Окно AntiAI со счётчиком скрытых элементов](docs/preview.png)
 
@@ -35,7 +35,7 @@
 
 В настройках AntiAI откройте «Проверить фильтр видео» или запустите файл [extension/demo/index.html](extension/demo/index.html) в браузере из распакованного проекта. После включения фильтра на макете остаются карточки 02 и 05. Страница запускает тот же детектор локально, без запросов к видеосервисам.
 
-Реальные примеры YouTube — [THE TRIP](https://www.youtube.com/watch?v=8ZPXbXU1eho), [Street Interviews](https://www.youtube.com/watch?v=cN4nJPD5qWo) и [AI Street Interview](https://www.youtube.com/watch?v=XghkZpPI_Bw). Если метка появляется только в раскрытом описании, откройте его. В ленте исчезают только карточки с доступной пометкой. На странице просмотра YouTube скрывается плеер, а видео ставится на паузу. После выключения фильтра запустите воспроизведение вручную.
+Реальные примеры YouTube — [THE TRIP](https://www.youtube.com/watch?v=8ZPXbXU1eho), [Street Interviews](https://www.youtube.com/watch?v=cN4nJPD5qWo) и [AI Street Interview](https://www.youtube.com/watch?v=XghkZpPI_Bw). Если метка появляется только в раскрытом описании, откройте его. В ленте скрываются карточки с доступной пометкой и ролики, для которых расширение уже обнаружило метку на странице просмотра в том же документе YouTube. Список таких роликов хранится в памяти до полной перезагрузки вкладки. На странице просмотра YouTube скрывается плеер, а видео ставится на паузу. После выключения фильтра запустите воспроизведение вручную.
 
 Пометки могут относиться и к частичной обработке. Подробнее в справке [YouTube](https://support.google.com/youtube/answer/15447836?hl=ru), [TikTok](https://support.tiktok.com/ru/using-tiktok/creating-videos/ai-generated-content) и [Meta](https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/).
 

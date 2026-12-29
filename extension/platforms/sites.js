@@ -111,6 +111,7 @@
       "data-mode",
       "title",
       "data-e2e",
+      "video-id",
     ],
     site[0],
     videos,

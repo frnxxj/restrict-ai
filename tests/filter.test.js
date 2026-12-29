@@ -276,3 +276,42 @@ for (const [site, badge] of [
     );
   });
 }
+for (const [text, aria] of [
+  ["ИИ", "ИИ: контент создан с помощью ИИ"],
+  ["AI", "AI: Content was made with AI"],
+]) {
+  test("YouTube title-row badge: " + text, async (t) => {
+    const p = await page(
+      t,
+      `<ytd-watch-flexy><div id="player"><video></video></div><ytd-watch-metadata>
+    <div id="title"><h1>Made with AI</h1><ytd-badge-supported-renderer>
+    <yt-metadata-badge-renderer><badge-shape role="img"><div class="ytBadgeShapeText">${text}</div></badge-shape></yt-metadata-badge-renderer>
+    </ytd-badge-supported-renderer></div></ytd-watch-metadata></ytd-watch-flexy>`,
+      true,
+      "https://www.youtube.com/watch?v=test",
+    );
+    assert.ok(p.visible("#player"));
+    const badge = p.doc.querySelector("badge-shape");
+    badge.setAttribute("aria-label", aria);
+    await Promise.resolve();
+    assert.equal(await p.count(), 1);
+    assert.ok(!p.visible("#player"));
+    badge.remove();
+    await Promise.resolve();
+    assert.equal(await p.count(), 0);
+    assert.ok(p.visible("#player"));
+  });
+}
+test("confirmed watch ID hides only the matching card in the same document", async (t) => {
+  const p = await page(
+    t,
+    `<ytd-watch-flexy video-id="test"><div id="player"></div><ytd-watch-metadata><badge-shape aria-label="AI: Content was made with AI">AI</badge-shape></ytd-watch-metadata></ytd-watch-flexy>`,
+    true,
+    "https://www.youtube.com/watch?v=test",
+  );
+  p.doc.body.innerHTML =
+    '<ytd-video-renderer id="known"><a href="/watch?v=test">Known</a></ytd-video-renderer><ytd-video-renderer id="other"><a href="/watch?v=test2">Other</a></ytd-video-renderer>';
+  await Promise.resolve();
+  assert.equal(await p.count(), 1);
+  assert.ok(!p.visible("#known") && p.visible("#other"));
+});
