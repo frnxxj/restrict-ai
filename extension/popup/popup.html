@@ -12,7 +12,7 @@
         id="toggle"
         type="checkbox"
         role="switch"
-        aria-label="Скрывать «Обзор от ИИ» и «Режим ИИ»"
+        aria-label="Скрывать ИИ-элементы"
         disabled
     /></label>
   </header>
@@ -22,7 +22,7 @@
     <p id="info">Проверяем вкладку…</p>
   </main>
   <footer>
-    <span>Google Поиск</span
+    <span id="site">AntiAI</span
     ><button
       aria-expanded="false"
       aria-controls="details"
@@ -47,9 +47,12 @@
   </footer>
   <section id="details" hidden>
     <label><input id="tips" type="checkbox" />Показывать подсказки</label
-    ><small
-      >Фильтр скрывает «Обзор от ИИ» и вкладку «Режим ИИ». Запросы и история
-      поиска не сохраняются.</small
+    ><label
+      ><input id="extra" type="checkbox" disabled />Кнопки ИИ на других
+      HTTPS-сайтах</label
+    ><small id="access"
+      >Нужен доступ к этим сайтам. После изменения обновите открытые
+      страницы.</small
     >
   </section>
   <script src="../shared/settings.js"></script>

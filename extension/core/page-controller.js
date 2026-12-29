@@ -4,7 +4,9 @@ globalThis.AntiAI.PageController = class PageController {
   #enabled = false;
   #observer = new MutationObserver(() => this.#schedule());
 
-  constructor(engine, settings, runtime, attributes) {
+  constructor(engine, settings, runtime, attributes, site, observeText = true) {
+    this.site = site;
+    this.observeText = observeText;
     this.engine = engine;
     this.settings = settings;
     this.runtime = runtime;
@@ -25,7 +27,7 @@ globalThis.AntiAI.PageController = class PageController {
       if (message?.type === "status") {
         return ready.then(() => {
           if (this.#frame !== null) this.#flush();
-          return { count: this.engine.count };
+          return { count: this.engine.count, site: this.site };
         });
       }
     });
@@ -38,7 +40,7 @@ globalThis.AntiAI.PageController = class PageController {
       this.#observer.observe(document, {
         subtree: true,
         childList: true,
-        characterData: true,
+        characterData: this.observeText,
         attributes: true,
         attributeFilter: this.attributes,
       });

@@ -7,25 +7,43 @@ const manifest = require("../extension/manifest.json");
 const read = (file) =>
   readFileSync(join(__dirname, "../extension", file), "utf8");
 
-async function page(t, html, enabled = true) {
+async function page(
+  t,
+  html,
+  enabled = true,
+  url = "https://www.google.com/search?q=test",
+  optional = false,
+) {
   const { window } = new JSDOM(html, {
-    url: "https://www.google.com/search?q=test",
+    url,
     runScripts: "outside-only",
     pretendToBeVisual: true,
   });
-  t.after(() => {
-    change?.({ enabled: { newValue: false } }, "local");
+  t.after(async () => {
+    enabled = false;
+    await Promise.resolve();
+    await change?.({ enabled: { newValue: false } }, "local");
     window.close();
   });
   let change, message;
   window.browser = {
     storage: {
-      local: { get: async () => ({ enabled }) },
+      local: { get: async () => ({ enabled, extraSites: optional }) },
       onChanged: { addListener: (fn) => (change = fn) },
     },
     runtime: { onMessage: { addListener: (fn) => (message = fn) } },
   };
-  const entry = manifest.content_scripts[0];
+  const entry = optional
+    ? {
+        ...manifest.content_scripts[1],
+        js: [
+          ...manifest.content_scripts[1].js.slice(0, -1),
+          "platforms/assistant-buttons.js",
+        ],
+      }
+    : manifest.content_scripts.find((script) =>
+        script.matches.some((pattern) => url.startsWith(pattern.slice(0, -1))),
+      );
   for (const css of entry.css) {
     const style = window.document.createElement("style");
     style.textContent = read(css);
@@ -41,7 +59,10 @@ async function page(t, html, enabled = true) {
     visible: (selector) =>
       window.getComputedStyle(window.document.querySelector(selector))
         .display !== "none",
-    toggle: (value) => change({ enabled: { newValue: value } }, "local"),
+    toggle: (value) => {
+      enabled = value;
+      return change({ enabled: { newValue: value } }, "local");
+    },
   };
 }
 
@@ -148,4 +169,54 @@ test("dynamically rendered AI Mode and changing tab URLs", async (t) => {
   await Promise.resolve();
   assert.equal(await p.count(), 1);
   assert.ok(p.visible("nav a"));
+});
+[
+  [
+    "www.youtube.com/watch?v=test",
+    "<yt-ai-search-result-section-renderer>Summary</yt-ai-search-result-section-renderer>",
+  ],
+  ["www.bing.com/search?q=test", '<div id="copans_container">Copilot</div>'],
+  [
+    "duckduckgo.com/?q=test",
+    '<button data-testid="aichat-button">Duck.ai</button>',
+  ],
+  ["search.brave.com/search?q=test", '<div id="llm-snippet">Answer</div>'],
+  ["www.reddit.com/search/?q=test", '<a id="answers-nav-button">Answers</a>'],
+  ["x.com/home", '<nav><a href="/i/grok">Grok</a></nav>'],
+  [
+    "yandex.ru/search/?text=test",
+    '<a class="HeaderNav-Tab" href="//yandex.ru/alice?q=test">Алиса AI</a>',
+  ],
+].forEach(([address, widget]) => {
+  test(address + " hides only the site widget and restores it", async (t) => {
+    const p = await page(
+      t,
+      widget +
+        '<article><a href="/story">Grok Copilot Duck.ai Алиса AI</a></article>',
+      true,
+      "https://" + address,
+    );
+    assert.equal(await p.count(), 1);
+    assert.ok(p.visible("article a"));
+    p.toggle(false);
+    assert.equal(p.doc.querySelectorAll("[data-antiai-overview]").length, 0);
+    p.toggle(true);
+    assert.equal(await p.count(), 1);
+  });
+});
+test("optional mode ignores articles, links, forms and unrelated controls", async (t) => {
+  const p = await page(
+    t,
+    `<button id="ask">Спросить ИИ</button><button aria-label="Ask AI"></button>
+  <a>Ask AI</a><article><button>Ask AI</button></article><form><button>Ask AI</button></form>
+  <button>Learn to ask AI</button><button aria-expanded="true">AI Assistant</button>`,
+    true,
+    "https://example.org/",
+    true,
+  );
+  assert.equal(await p.count(), 2);
+  assert.ok(!p.visible("#ask"));
+  p.toggle(false);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(p.visible("#ask"));
 });

@@ -12,6 +12,23 @@ class PopupController {
   async start() {
     document.getElementById("version").textContent =
       browser.runtime.getManifest().version;
+    const extra = document.getElementById("extra");
+    const access = { origins: ["https://*/*"] };
+    extra.checked = await browser.permissions.contains(access);
+    extra.disabled = false;
+    extra.onchange = async () => {
+      extra.disabled = true;
+      try {
+        if (extra.checked) await browser.permissions.request(access);
+        else await browser.permissions.remove(access);
+      } catch {
+        document.getElementById("access").textContent =
+          "Не удалось изменить доступ. Проверьте разрешения AntiAI в Firefox.";
+      } finally {
+        extra.checked = await browser.permissions.contains(access);
+        extra.disabled = false;
+      }
+    };
     const gear = document.querySelector("button");
     const details = document.getElementById("details");
     gear.onclick = () => {
@@ -45,6 +62,7 @@ class PopupController {
           .catch(() => null)
       : null;
     if (request !== this.#request) return;
+    document.getElementById("site").textContent = result?.site ?? "AntiAI";
     const on = this.#toggle.checked;
     document.getElementById("state").textContent = on ? "Включён" : "Выключен";
     document.getElementById("count").textContent = result?.count ?? "—";
@@ -54,9 +72,9 @@ class PopupController {
   }
 
   #hint(enabled, result) {
-    if (!enabled) return "Включите фильтр, чтобы скрывать обзоры и вкладку «Режим ИИ».";
+    if (!enabled) return "Включите фильтр, чтобы скрывать ИИ-элементы.";
     if (!result)
-      return "Откройте результаты поиска Google или обновите вкладку после установки.";
+      return "Фильтр здесь недоступен. Проверьте доступ к сайту или обновите страницу.";
     return result.count
       ? "Выключите фильтр, чтобы вернуть скрытые элементы."
       : "На этой странице нет скрытых элементов.";
