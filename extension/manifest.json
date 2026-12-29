@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AntiAI",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Скрывает видео с маркировкой ИИ, ИИ-обзоры и кнопки ассистентов.",
   "browser_specific_settings": {
     "gecko": {
@@ -65,10 +65,11 @@
         "core/filter-engine.js",
         "core/page-controller.js",
         "actions/hide.js",
+        "actions/player.js",
         "platforms/video-labels.js",
         "platforms/sites.js"
       ],
-      "css": ["actions/hide.css"],
+      "css": ["actions/hide.css", "actions/player.css"],
       "run_at": "document_start"
     }
   ],

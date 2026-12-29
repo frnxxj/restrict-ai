@@ -8,7 +8,7 @@ globalThis.AntiAI.FilterEngine = class FilterEngine {
   }
 
   get count() {
-    return this.#active.size;
+    return this.#active.size - (this.action.revealedCount ?? 0);
   }
 
   scan(root) {
@@ -31,6 +31,7 @@ globalThis.AntiAI.FilterEngine = class FilterEngine {
     }
     for (const element of next) {
       if (!this.#active.has(element)) this.action.apply(element);
+      else this.action.update?.(element);
     }
     this.#active = next;
   }

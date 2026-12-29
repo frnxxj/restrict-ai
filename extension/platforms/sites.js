@@ -97,7 +97,12 @@
   ].includes(location.hostname);
   if (videos)
     detectors.push(new globalThis.AntiAI.VideoLabelDetector(location.hostname));
-  const engine = new FilterEngine(detectors, new HideAction());
+  const engine = new FilterEngine(
+    detectors,
+    location.hostname === "www.youtube.com"
+      ? new globalThis.AntiAI.PlayerAction()
+      : new HideAction(),
+  );
   new PageController(
     engine,
     new Settings(browser.storage),

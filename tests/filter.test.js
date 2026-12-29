@@ -248,7 +248,10 @@ test("Watch page pauses a marked video, restores on reuse and ignores recommenda
   label.textContent = "Made with AI";
   await Promise.resolve();
   assert.equal(await p.count(), 2);
-  assert.ok(!p.visible("#player"));
+  assert.ok(
+    p.visible("#player") &&
+      p.doc.querySelector("#player [data-antiai-spoiler]"),
+  );
   assert.equal(pauses, 1);
   video.dispatchEvent(new p.doc.defaultView.Event("play"));
   assert.equal(pauses, 2);
@@ -295,7 +298,10 @@ for (const [text, aria] of [
     badge.setAttribute("aria-label", aria);
     await Promise.resolve();
     assert.equal(await p.count(), 1);
-    assert.ok(!p.visible("#player"));
+    assert.ok(
+      p.visible("#player") &&
+        p.doc.querySelector("#player [data-antiai-spoiler]"),
+    );
     badge.remove();
     await Promise.resolve();
     assert.equal(await p.count(), 0);
@@ -314,4 +320,24 @@ test("confirmed watch ID hides only the matching card in the same document", asy
   await Promise.resolve();
   assert.equal(await p.count(), 1);
   assert.ok(!p.visible("#known") && p.visible("#other"));
+});
+test("spoiler keeps the player size, reveals once and resets on the next video", async (t) => {
+  const p = await page(
+    t,
+    '<ytd-watch-flexy video-id="test"><div id="movie_player"><video></video></div><ytd-watch-metadata><badge-shape aria-label="AI: Content was made with AI">AI</badge-shape></ytd-watch-metadata></ytd-watch-flexy>',
+    true,
+    "https://www.youtube.com/watch?v=test",
+  );
+  const player = p.doc.querySelector("#movie_player");
+  const overlay = () => player.querySelector("button[data-antiai-spoiler]");
+  assert.ok(p.visible("#movie_player") && overlay());
+  overlay().click();
+  assert.equal(await p.count(), 0);
+  assert.ok(!overlay() && !player.hasAttribute("data-antiai-covered"));
+  p.doc.querySelector("ytd-watch-flexy").setAttribute("video-id", "next");
+  await Promise.resolve();
+  assert.equal(await p.count(), 1);
+  assert.ok(overlay());
+  p.toggle(false);
+  assert.ok(!overlay() && !player.hasAttribute("data-antiai-covered"));
 });
