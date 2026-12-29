@@ -49,6 +49,10 @@
         x: (w - this.panel.offsetWidth) / 2,
         y: (h - this.panel.offsetHeight) / 2,
       };
+      if (this.width === w && this.height === h) {
+        this.#restart();
+        return;
+      }
       this.width = w;
       this.height = h;
       const random = Math.random;
@@ -60,7 +64,8 @@
           phase: random() * Math.PI * 2,
           speed: 0.65 + random() * 1.7,
           size: 1.2 + random() * 2.8,
-          radius: 2 + random() * 9,
+          heading: random() * Math.PI * 2,
+          drift: 24 + random() * 52,
           brightness: 0.53 + random() * 0.47,
         }),
       );
@@ -78,7 +83,12 @@
     #draw = (now) => {
       const reduced = this.#motion.matches;
       this.#frame = requestAnimationFrame(this.#draw);
-      if (this.#last && now - this.#last < (reduced ? 80 : 33)) return;
+      if (this.#last && now - this.#last < (reduced ? 32 : 15)) return;
+      // Use elapsed time so speed stays consistent across display refresh rates.
+      const dt = this.#last ? Math.min(0.06, (now - this.#last) / 1000) : 0;
+      const travel = dt * (reduced ? 0.38 : 1);
+      const width = this.width + 24,
+        height = this.height + 24;
       this.#last = now;
       const ctx = this.ctx;
       ctx.clearRect(0, 0, this.width, this.height);
@@ -91,8 +101,19 @@
           (0.71 +
             (reduced ? 0.17 : 0.29) *
               Math.sin(t * (reduced ? 0.8 : 1.63) + p.phase));
-        const x = reduced ? p.x : p.x + Math.sin(t) * p.radius;
-        const y = reduced ? p.y : p.y + Math.cos(t * 0.77 + p.phase) * p.radius;
+        const angle =
+          p.heading +
+          0.78 * Math.sin(t * 0.83) +
+          0.4 * Math.cos(t * 0.38 + p.phase);
+        const distance = p.drift * travel;
+        p.x += distance * Math.cos(angle);
+        p.y += distance * Math.sin(angle);
+        // Wrap beyond the visible edge so particles never pop into view.
+        if (p.x < -12) p.x += width;
+        if (p.x > this.width + 12) p.x -= width;
+        if (p.y < -12) p.y += height;
+        if (p.y > this.height + 12) p.y -= height;
+        const { x, y } = p;
         if (
           glass &&
           x > this.glass.x &&
