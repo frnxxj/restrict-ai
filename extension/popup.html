@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>AntiAI</title>
+<link rel="stylesheet" href="popup.css">
+<header><img src="icon.svg" width="30" height="30" alt=""><b>AntiAI</b><sup>0.1.0</sup>
+<label><span id="state">Фильтр</span><input id="toggle" type="checkbox" role="switch" aria-label="Скрывать «Обзор от ИИ»" disabled></label></header>
+<main aria-live="polite">
+<strong id="count">—</strong>
+<h1>Обзоров скрыто на странице</h1>
+<p id="info">Проверяем вкладку…</p>
+</main>
+<footer><span>Google Поиск</span><button aria-expanded="false" aria-controls="details" aria-label="Настройки" title="Настройки"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button></footer>
+<section id="details" hidden><label><input id="tips" type="checkbox">Показывать подсказки</label><small>Фильтр ищет «Обзор от ИИ» и AI Overview. Запросы и история поиска не сохраняются.</small></section>
+<script src="popup.js"></script>
+</html>
