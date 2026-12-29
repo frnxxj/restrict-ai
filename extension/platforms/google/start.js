@@ -24,6 +24,6 @@ if (location.pathname === "/search") {
       "data-attrid",
       "href",
     ],
-    "Google Поиск",
+    "Google Search",
   ).start();
 }

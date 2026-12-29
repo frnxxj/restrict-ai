@@ -7,9 +7,9 @@ async function syncAccess() {
   const registered = await browser.scripting.getRegisteredContentScripts({
     ids: [id],
   });
-  if (allowed && !registered.length) {
+  if (allowed) {
     const entries = browser.runtime.getManifest().content_scripts;
-    await browser.scripting.registerContentScripts([
+    const config = [
       {
         id,
         matches: ["https://*/*"],
@@ -19,12 +19,15 @@ async function syncAccess() {
           "core/filter-engine.js",
           "core/page-controller.js",
           "actions/hide.js",
+          "platforms/web.js",
           "platforms/assistant-buttons.js",
         ],
-        css: ["actions/hide.css"],
+        css: ["actions/hide.css", "actions/web.css"],
         runAt: "document_idle",
       },
-    ]);
+    ];
+    if (registered.length) await browser.scripting.updateContentScripts(config);
+    else await browser.scripting.registerContentScripts(config);
   }
   if (!allowed && registered.length)
     await browser.scripting.unregisterContentScripts({ ids: [id] });

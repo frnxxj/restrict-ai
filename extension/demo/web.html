@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-US">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>AntiAI · Website filters</title>
+  <link rel="stylesheet" href="demo.css" /><link
+    rel="stylesheet"
+    href="web.css"
+  /><link rel="stylesheet" href="../actions/hide.css" /><link
+    rel="stylesheet"
+    href="../actions/web.css"
+  />
+  <main>
+    <header>
+      <img src="../icon.svg" width="32" alt="" /> AntiAI
+      <span>Website filters</span>
+    </header>
+    <h1>What gets filtered?</h1>
+    <p>
+      These samples use the same rules as the extension. The controls only
+      affect this page.
+    </p>
+    <div class="bar">
+      <button id="switch">Turn filter on</button
+      ><label
+        ><input id="topics" type="checkbox" /> Collapse posts about AI</label
+      ><output aria-live="polite"></output>
+    </div>
+    <div class="samples">
+      <div>
+        <small>01 · Social post</small>
+        <article>
+          <span class="badge">Made with AI</span>
+          <h2>A trip to Mars</h2>
+          <p>A journal from an imaginary expedition.</p>
+        </article>
+      </div>
+      <div>
+        <small>02 · Chat</small>
+        <div data-message-author-role="user">
+          How should I organize my photos?
+        </div>
+        <div data-message-author-role="assistant">
+          Sort them by year, then by event.
+        </div>
+      </div>
+      <div>
+        <small>03 · Article about AI</small>
+        <article>
+          <h2>How ChatGPT works</h2>
+          <p>The topic alone does not tell us who wrote this article.</p>
+        </article>
+      </div>
+      <div>
+        <small>04 · Partial edits</small>
+        <figure>
+          <div class="picture"></div>
+          <figcaption>Edited with AI</figcaption>
+        </figure>
+      </div>
+      <div>
+        <small>05 · Comment</small>
+        <div class="comment">
+          The article says <q>Made with AI</q>. What does that mean?
+        </div>
+      </div>
+      <div>
+        <small>06 · Draft</small>
+        <div contenteditable="true" role="textbox">
+          <article>
+            <span class="badge">AI-generated</span> Draft text stays visible.
+          </article>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="../shared/settings.js"></script>
+  <script src="../core/filter-engine.js"></script>
+  <script src="../actions/hide.js"></script>
+  <script src="../platforms/web.js"></script>
+  <script src="web.js"></script>
+</html>

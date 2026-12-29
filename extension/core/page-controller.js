@@ -10,7 +10,14 @@ globalThis.AntiAI.PageController = class PageController {
     this.engine = engine;
     this.settings = settings;
     this.runtime = runtime;
-    this.attributes = attributes;
+    const WebDetector = globalThis.AntiAI.WebDetector;
+    this.attributes = [
+      ...new Set([...attributes, ...(WebDetector?.attributes || [])]),
+    ];
+    if (WebDetector) {
+      this.web = new WebDetector(() => this.schedule());
+      engine.detectors.push(this.web);
+    }
   }
 
   start() {
@@ -27,7 +34,14 @@ globalThis.AntiAI.PageController = class PageController {
       if (message?.type === "status") {
         return ready.then(() => {
           if (this.#frame !== null) this.#flush();
-          return { count: this.engine.count, site: this.site };
+          return {
+            count: this.engine.count,
+            site: this.site,
+            warnings: this.engine.detectors.reduce(
+              (count, d) => count + (d.warnings || 0),
+              0,
+            ),
+          };
         });
       }
     });

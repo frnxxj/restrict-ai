@@ -13,9 +13,14 @@ class PopupController {
     document.getElementById("version").textContent =
       browser.runtime.getManifest().version;
     const extra = document.getElementById("extra");
+    const webTopics = document.getElementById("webTopics");
+    webTopics.checked =
+      (await browser.storage.local.get("webTopics")).webTopics === true;
+    webTopics.onchange = () => this.#save({ webTopics: webTopics.checked });
     const access = { origins: ["https://*/*"] };
     extra.checked = await browser.permissions.contains(access);
     extra.disabled = false;
+    webTopics.disabled = !extra.checked;
     extra.onchange = async () => {
       extra.disabled = true;
       try {
@@ -23,10 +28,11 @@ class PopupController {
         else await browser.permissions.remove(access);
       } catch {
         document.getElementById("access").textContent =
-          "Не удалось изменить доступ. Проверьте разрешения AntiAI в Firefox.";
+          "Check AntiAI permissions in Firefox and try again.";
       } finally {
         extra.checked = await browser.permissions.contains(access);
         extra.disabled = false;
+        webTopics.disabled = !extra.checked;
       }
     };
     const topics = document.getElementById("topics");
@@ -74,20 +80,25 @@ class PopupController {
     if (request !== this.#request) return;
     document.getElementById("site").textContent = result?.site ?? "AntiAI";
     const on = this.#toggle.checked;
-    document.getElementById("state").textContent = on ? "Включён" : "Выключен";
+    document.getElementById("state").textContent = on ? "On" : "Off";
     document.getElementById("count").textContent = result?.count ?? "—";
+    const warnings = document.getElementById("warnings");
+    warnings.hidden = !result?.warnings;
+    warnings.textContent = "Notices on this page · " + (result?.warnings || 0);
     const info = document.getElementById("info");
     info.hidden = !this.#tips.checked;
     info.textContent = this.#hint(on, result);
   }
 
   #hint(enabled, result) {
-    if (!enabled) return "Включите фильтр, чтобы скрывать ИИ-элементы.";
+    if (!enabled) return "Turn on the filter to hide AI content.";
     if (!result)
-      return "Фильтр здесь недоступен. Проверьте доступ к сайту или обновите страницу.";
+      return "Check site access or reload this tab to start filtering.";
+    if (!result.count && result.warnings)
+      return "Select a notice to review the content.";
     return result.count
-      ? "Выключите фильтр, чтобы вернуть скрытые элементы."
-      : "На этой странице нет скрытых элементов.";
+      ? "Turn off the filter to restore hidden items."
+      : "No items hidden on this page.";
   }
 }
 new PopupController(

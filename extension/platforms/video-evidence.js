@@ -79,55 +79,61 @@ globalThis.AntiAI.VideoEvidence = class VideoEvidence {
 globalThis.AntiAI.VideoNotices = class VideoNotices {
   #shown = new Map();
   #dismissed = new WeakMap();
-  #labels = {
-    topic: "Тема ролика — ИИ",
-    cover: "Автор указал ИИ для обложки",
-    image: "В метаданных обложки есть признаки ИИ",
-    partial: "В описании упомянута ИИ-обработка",
-    tags: "В тегах есть упоминание ИИ",
-    badge: "Есть пометка YouTube об ИИ",
+  #action = new globalThis.AntiAI.PlayerAction();
+  #copy = {
+    topic: ["AI topic", "The title mentions AI"],
+    tags: ["AI topic", "The tags mention AI"],
+    cover: ["Possible AI thumbnail", "The creator mentions AI"],
+    image: ["Possible AI thumbnail", "Image metadata suggests AI use"],
+    partial: ["Possible AI editing", "The description mentions AI use"],
+    badge: ["AI disclosure", "YouTube flagged AI use"],
   };
+  #target(card) {
+    const image = card.querySelector(
+      "yt-thumbnail-view-model,ytd-thumbnail,ytm-shorts-lockup-view-model .shortsLockupViewModelHostThumbnailContainer,.yt-lockup-view-model__content-image,.ytShortsLockupViewModelHostThumbnailContainer,a#thumbnail,.thumbnail-container",
+    );
+    if (image) return image;
+    return card.querySelector("a[href] img")?.closest("a") || card;
+  }
+  get warnings() {
+    return [...this.#shown.values()].filter((state) => !state.revealed).length;
+  }
   sync(next) {
-    for (const [host, state] of this.#shown) {
-      if (state.key !== next.get(host)?.key || !state.node.isConnected) {
-        state.node.remove();
-        host.removeAttribute("data-antiai-notice-host");
-        this.#shown.delete(host);
+    for (const [card, state] of this.#shown) {
+      const item = next.get(card);
+      if (
+        !item ||
+        item.key !== state.key ||
+        !state.host.isConnected ||
+        (!item.player && this.#target(card) !== state.host) ||
+        (!state.revealed &&
+          !state.host.querySelector(":scope > [data-antiai-spoiler]"))
+      ) {
+        this.#action.restore(state.host);
+        this.#shown.delete(card);
       }
     }
-    for (const [host, { key, reason, player }] of next) {
-      if (this.#shown.has(host) || this.#dismissed.get(host) === key) continue;
-      const node = document.createElement("button");
-      node.type = "button";
-      node.className = "antiai-notice";
-      const heading = document.createElement("strong");
-      heading.textContent =
-        reason === "topic" || reason === "tags"
-          ? "Тема ИИ"
-          : reason === "image" || reason === "cover"
-            ? "Возможно, ИИ-обложка"
-            : "Возможно, применялся ИИ";
-      const detail = document.createElement("span");
-      detail.textContent = this.#labels[reason];
-      node.append(heading, detail);
-      node.title =
-        this.#labels[reason] +
-        ". Это не подтверждает генерацию всего видео. Нажмите, чтобы закрыть.";
-      if (player) node.dataset.player = "true";
-      if (getComputedStyle(host).position === "static")
-        host.setAttribute("data-antiai-notice-host", "");
-      for (const type of ["pointerdown", "mousedown", "mouseup"])
-        node.addEventListener(type, (e) => e.stopPropagation());
-      node.onclick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        this.#dismissed.set(host, key);
-        node.remove();
-        host.removeAttribute("data-antiai-notice-host");
-        this.#shown.delete(host);
-      };
-      host.append(node);
-      this.#shown.set(host, { key, node });
+    for (const [card, { key, reason, player }] of next) {
+      const id = key.split(":")[0];
+      if (this.#shown.has(card) || this.#dismissed.get(card) === id) continue;
+      const host = player ? card : this.#target(card);
+      if (
+        host.closest("[data-antiai-covered]") ||
+        host.querySelector("[data-antiai-covered]")
+      )
+        continue;
+      const state = { host, key, revealed: false };
+      this.#shown.set(card, state);
+      const [title, hint] = this.#copy[reason];
+      this.#action.apply(host, {
+        title,
+        hint,
+        player,
+        onReveal: () => {
+          state.revealed = true;
+          this.#dismissed.set(card, id);
+        },
+      });
     }
   }
 };

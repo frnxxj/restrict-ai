@@ -10,9 +10,9 @@ function show(on) {
   if (on) engine.scan(document);
   else engine.clear();
   toggle.setAttribute("aria-pressed", String(on));
-  toggle.textContent = on ? "Показать все" : "Включить фильтр";
+  toggle.textContent = on ? "Show all" : "Turn filter on";
   document.querySelector("output").textContent =
-    "Скрыто " + engine.count + " из 5";
+    "Hidden · " + engine.count + " of 5";
 }
 toggle.onclick = () => show(toggle.getAttribute("aria-pressed") !== "true");
 show(false);

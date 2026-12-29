@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AntiAI",
-  "version": "0.7.0",
-  "description": "Скрывает видео с маркировкой ИИ, ИИ-обзоры и кнопки ассистентов.",
+  "version": "0.8.0",
+  "description": "Filter AI-labeled media, assistant replies, and AI features. Review uncertain matches before revealing them.",
   "browser_specific_settings": {
     "gecko": {
       "id": "google-overview@antiai.local",
@@ -40,9 +40,10 @@
         "actions/hide.js",
         "platforms/google/overview-detector.js",
         "platforms/google/ai-mode-detector.js",
+        "platforms/web.js",
         "platforms/google/start.js"
       ],
-      "css": ["actions/hide.css"],
+      "css": ["actions/hide.css", "actions/web.css"],
       "run_at": "document_start"
     },
     {
@@ -70,9 +71,15 @@
         "platforms/video-evidence.js",
         "platforms/youtube-feed.js",
         "platforms/youtube-topics.js",
+        "platforms/web.js",
         "platforms/sites.js"
       ],
-      "css": ["actions/hide.css", "actions/player.css", "actions/notices.css"],
+      "css": [
+        "actions/hide.css",
+        "actions/player.css",
+        "actions/notices.css",
+        "actions/web.css"
+      ],
       "run_at": "document_start"
     }
   ],

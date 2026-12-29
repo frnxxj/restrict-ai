@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en-US">
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width, initial-scale=1"
   />
-  <title>AntiAI · Проверка видео</title>
+  <title>AntiAI · Video filters</title>
   <link rel="stylesheet" href="../actions/hide.css" /><link
     rel="stylesheet"
     href="demo.css"
@@ -12,56 +12,53 @@
   <main>
     <header>
       <img src="../icon.svg" width="34" alt="" /> AntiAI
-      <span>Тестовая страница</span>
+      <span>Video filter demo</span>
     </header>
-    <h1>Какие видео исчезнут?</h1>
+    <h1>Which videos will disappear?</h1>
     <p>
-      Это макеты карточек. Включите фильтр, чтобы скрыть три ролика с пометками
-      площадок. Название «Made with AI» само по себе не считается пометкой.
+      Turn on the filter to hide three labeled videos. This demo tests platform
+      labels alone. A title is not a label.
     </p>
     <div class="bar">
-      <button id="switch" aria-pressed="false">Включить фильтр</button
+      <button id="switch" aria-pressed="false">Turn filter on</button
       ><output aria-live="polite"></output>
     </div>
     <section>
       <ytd-rich-item-renderer
         ><div>01</div>
         <small>YouTube</small>
-        <h3>Город на облаках</h3>
-        <yt-badge-shape
-          >Создано с помощью ИИ</yt-badge-shape
-        ></ytd-rich-item-renderer
+        <h3>City in the clouds</h3>
+        <yt-badge-shape>Made with AI</yt-badge-shape></ytd-rich-item-renderer
       >
       <ytd-rich-item-renderer
         ><div>02</div>
         <small>YouTube</small>
         <h3>Made with AI</h3>
-        <em>Только название ролика</em></ytd-rich-item-renderer
+        <em>Title only</em></ytd-rich-item-renderer
       >
       <article data-e2e="recommend-list-item">
         <div>03</div>
         <small>TikTok</small>
-        <h3>Летающий поезд</h3>
+        <h3>The flying train</h3>
         <video hidden></video><span data-e2e="aigc-label">AI-generated</span>
       </article>
       <article>
         <div>04</div>
         <small>Instagram</small>
-        <h3>Лунный сад</h3>
+        <h3>Moon garden</h3>
         <video hidden></video>
         <header><span>AI info</span></header>
       </article>
       <ytd-rich-item-renderer
         ><div>05</div>
         <small>YouTube</small>
-        <h3>Поход в горы</h3>
-        <yt-badge-shape>Снято на камеру</yt-badge-shape></ytd-rich-item-renderer
+        <h3>Mountain hike</h3>
+        <yt-badge-shape
+          >Captured with a camera</yt-badge-shape
+        ></ytd-rich-item-renderer
       >
     </section>
-    <p>
-      Переключатель действует только на примеры. Используется тот же детектор,
-      что и в расширении.
-    </p>
+    <p>These controls only affect this demo.</p>
   </main>
   <script src="../shared/settings.js"></script>
   <script src="../core/filter-engine.js"></script>

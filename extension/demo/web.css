@@ -1,0 +1,50 @@
+.samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(336px, 100%), 1fr));
+  gap: 16px;
+}
+.samples > div {
+  border: 1px solid #3b4146;
+  background: #242a30;
+  border-radius: 16px;
+  padding: 24px;
+}
+.samples small {
+  color: #90dfc1;
+  display: block;
+  margin-bottom: 16px;
+}
+.samples h2 {
+  font-size: 20px;
+  margin: 8px 0;
+}
+.samples p,
+figure {
+  margin: 0;
+}
+.samples .badge,
+figcaption {
+  font-size: 13px;
+  color: #f6d79d;
+}
+.samples .picture {
+  height: 80px;
+  background:
+    radial-gradient(circle at 70% 65%, #f4cb92 0 16px, transparent 17px),
+    linear-gradient(10deg, #35564f 22%, transparent 23%),
+    linear-gradient(160deg, #867eb9, #e49e7c);
+  border-radius: 8px;
+}
+[role="textbox"],
+[data-message-author-role] {
+  border-radius: 8px;
+  background: #1a2025;
+  padding: 8px 16px;
+  margin: 8px 0;
+}
+label {
+  font-size: 14px;
+}
+input {
+  accent-color: #91dfc2;
+}

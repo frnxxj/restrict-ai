@@ -1,93 +1,50 @@
 # Restrict AI
 
-**AntiAI 0.5.3** — расширение для Firefox 140 и новее. Скрывает видео с маркировкой ИИ, ИИ-обзоры, вкладки и кнопки ассистентов. Общий переключатель возвращает скрытые элементы без перезагрузки.
+**AntiAI 0.8.0** is a Firefox extension with a US English interface. It recognizes English and Russian labels. It filters AI features, collapses explicitly labeled content, and explains weaker signals without treating them as proof of authorship.
 
-![Окно AntiAI со счётчиком скрытых элементов](docs/preview.png)
+![Animated covers in the thumbnail demo](docs/covers.png)
 
-## Временная установка
+## Install for testing
 
-1. Скачайте [архив проекта](https://github.com/frnxxj/restrict-ai/archive/refs/heads/main.zip) и распакуйте его.
-2. Откройте в Firefox `about:debugging#/runtime/this-firefox`.
-3. Нажмите «Загрузить временное дополнение» и выберите файл `extension/manifest.json` в распакованной папке.
-4. Обновите открытые вкладки поддерживаемых сайтов. Фильтр включён по умолчанию.
+1. Download the [project archive](https://github.com/frnxxj/restrict-ai/archive/refs/heads/main.zip) and extract it.
+2. In Firefox 140 or later, open `about:debugging#/runtime/this-firefox`.
+3. Select **Load Temporary Add-on**, then choose `extension/manifest.json`.
+4. Reload open pages. Firefox removes temporary extensions on restart.
 
-После перезапуска Firefox временное дополнение потребуется загрузить повторно.
+If you already linked the extension folder, click **Reload** in the debugging page and refresh your tabs.
 
-## Как работает фильтр
+## Website filtering
 
-| Сайт | Что скрывается |
+Open AntiAI settings, enable **Filter all HTTPS sites**, approve the optional site access prompt, and reload open tabs. If you previously granted this permission for assistant buttons, the expanded filter uses that same permission.
+
+| Signal | Default behavior |
 | --- | --- |
-| Google Поиск | «Обзор от ИИ» и вкладка «Режим ИИ» |
-| Яндекс Поиск | Вкладки Алисы и Нейро |
-| Bing | Блоки и вкладки Copilot |
-| DuckDuckGo | Кнопки и приглашения Duck.ai |
-| Brave Search | ИИ-ответ и кнопки Ask |
-| YouTube | Помеченные видео и Shorts, ИИ-подсказки, кнопки чата и сводки |
-| TikTok и Instagram | Карточки видео с пометками AI-generated или AI info |
-| Reddit | Вкладка Answers и ИИ-подсказки |
-| X | Кнопки и панель Grok |
+| Explicit AI label, generation attribute, or assistant sender role | Collapse the item with a **Show** button |
+| IPTC digital source type for generative AI in page metadata | Collapse the matching media asset |
+| AI editing label, generator hashtag, or caption mentioning AI | Show a dismissible notice |
+| AI topic in a post headline | Show a notice. Enable **Collapse posts about AI** to collapse matches |
+| Quoted text, code samples, and editable fields | Skip these areas |
 
-Для других HTTPS-страниц откройте настройки расширения и включите **«Кнопки ИИ на других HTTPS-сайтах»**. Firefox запросит дополнительный доступ. Обновите открытые страницы. Режим выключен по умолчанию и ищет кнопки с точными русскими и английскими подписями, например «Спросить ИИ» и «Ask AI». Встроенные фреймы и закрытые области Shadow DOM не проверяются.
+The general filter uses the visible document structure and embedded JSON-LD. It makes no additional network requests and does not store or upload messages. It cannot verify authorship from writing style. Missing metadata, custom markup, closed shadow roots, frames, and browser-restricted pages can limit detection. See the [IPTC distinction between generated and edited media](https://iptc.org/news/google-ai-transparency-based-on-iptc-standards/).
 
-Правила используют разметку страницы и могут пропускать другие варианты интерфейса. Список адресов указан в manifest.json. Обнаруженные элементы скрываются через CSS. Расширение не определяет происхождение статей и изображений. Для сверки идентификаторов интерфейса использован [Stevo’s AI Blocklist](https://github.com/Stevoisiak/Stevos-AI-Blocklist).
+## Site-specific filters
 
-## Проверка видео
+Google Search hides AI Overviews and AI Mode. Additional rules cover Bing Copilot, DuckDuckGo, Brave Search, Yandex, YouTube, Reddit Answers, Grok on X, and labeled video cards on TikTok and Instagram. The exact host list is in [manifest.json](extension/manifest.json).
 
-В настройках AntiAI откройте «Проверить фильтр видео» или запустите файл [extension/demo/index.html](extension/demo/index.html) в браузере из распакованного проекта. После включения фильтра на макете остаются карточки 02 и 05. Страница запускает тот же детектор локально, без запросов к видеосервисам.
+### YouTube
 
-Реальные примеры YouTube — [THE TRIP](https://www.youtube.com/watch?v=8ZPXbXU1eho), [Street Interviews](https://www.youtube.com/watch?v=cN4nJPD5qWo) и [AI Street Interview](https://www.youtube.com/watch?v=XghkZpPI_Bw). Если метка появляется только в раскрытом описании, откройте его. В ленте может потребоваться несколько секунд для проверки карточек. На YouTube и в Shorts плеер сохраняет размер. Поверх остановленного видео появляется размытая маска с анимированными точками. Нажмите на неё или выберите клавишей Tab и нажмите Enter, чтобы открыть этот ролик. Крестик закрывает только предупреждение и оставляет видео под маской. При раскрытии ролика маска плавно исчезает. При обнаружении метки громкость устанавливается на ноль и остаётся нулевой после раскрытия. Воспроизведение и звук включаются вручную. При снятии фильтра с плеера предыдущая громкость восстанавливается, если она по-прежнему нулевая. В режиме уменьшения движения точки движутся медленнее и плавно меняют яркость.
+- Official AI disclosures hide cards. On a watch page, the extension covers the player, pauses it, and sets its volume to zero. Click to reveal, then start playback and adjust the volume manually.
+- **Hide YouTube videos and Shorts about AI** hides strong title matches, including Claude, MCP, and Google Antigravity. This is a topic preference. It does not establish how the video was created.
+- **Check YouTube thumbnails and metadata** adds animated covers for weaker clues, including AI tags, possible thumbnail generation, and editing disclosures. Select the cover to reveal it. The × dismisses the notice while keeping the cover. The same effect can appear on the player.
+- The metadata check requests public watch HTML and, when needed, JPEG thumbnails from YouTube and i.ytimg.com. Requests omit credentials and referrers. These services still receive the video ID and your IP address. This feature uses extra data. It does not download the video stream. Results are cached in document memory until reload. Disable it in settings to stop these requests.
+- Thumbnail checks rely on available metadata and descriptions. There is no pixel classifier or OCR. Labels may be missing, incomplete, or inaccurate.
 
-Пометки могут относиться и к частичной обработке. Подробнее в справке [YouTube](https://support.google.com/youtube/answer/15447836?hl=ru), [TikTok](https://support.tiktok.com/ru/using-tiktok/creating-videos/ai-generated-content) и [Meta](https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/).
+## Try it locally
 
-## Темы и предупреждения на YouTube
+Open [website examples](extension/demo/web.html), [thumbnail examples](extension/demo/thumbnails.html), or [video label examples](extension/demo/index.html) from the extracted folder. Demo controls only change their own page.
 
-«Скрывать видео и Shorts об ИИ» включено по умолчанию. Фильтр ищет в названиях карточек конкретные темы и названия инструментов, например Google Antigravity, Claude, MCP, ChatGPT и нейросети. Это правило может ошибиться, если термин многозначен. Отключите его отдельно, чтобы оставить ролики о технологиях видимыми.
+## Development
 
-При включённой проверке ленты слабые признаки сопровождаются закрываемым предупреждением на карточке или плеере. Например, это могут быть теги об ИИ, упоминание синтеза голоса в описании или сведения о генераторе в JPEG-обложке. Тема, теги и происхождение обложки не подтверждают генерацию самого видео. Фильтр не распознаёт текст на картинке и не определяет происхождение изображения по пикселям. Метаданные могут отсутствовать, быть удалены или изменены.
+The extension runs directly from `extension/`. No build step is required. Run `npm ci` and `npm test` with Node.js 22.13 or later for the test suite. Core controllers coordinate DOM observation and reversible actions. Platform detectors live under `extension/platforms/`. The background script manages optional site access. The popup uses local extension storage.
 
-## Проверка ленты YouTube
-
-Параметр «Проверять ленту YouTube» включён по умолчанию. Если на карточке нет видимой метки, расширение запрашивает у YouTube HTML страницы просмотра по идентификатору ролика и проверяет официальную метку в данных этого видео. Данные рекомендаций внутри ответа игнорируются. Без подтверждения карточка остаётся на экране, если не сработал отдельный фильтр тем.
-
-Проверяются карточки в области просмотра и в пределах 240 пикселей от неё. Одновременно выполняется до двух запросов на вкладку. Дополнительно расширение может запросить JPEG-обложку hqdefault.jpg с i.ytimg.com для проверки метаданных. YouTube получает идентификаторы проверяемых роликов и IP-адрес. Расширение не передаёт cookies или адрес исходной страницы и не скачивает видеопоток. Загрузка HTML увеличивает трафик. Результаты остаются в памяти документа до перезагрузки. Выключение проверки в настройках отменяет активные запросы и оставляет фильтрацию по видимым меткам и названиям.
-
-## Данные
-
-Настройки фильтра и подсказок хранятся локально. Расширение не сохраняет поисковые запросы и не отправляет содержимое страниц на сторонние серверы.
-
-## Архитектура
-
-В Firefox загружается только папка `extension/`. Сборка не требуется. Порядок загрузки обычных скриптов указан в `manifest.json`. Они используют общее пространство имён `globalThis.AntiAI` в изолированном контексте расширения.
-
-| Компонент | Ответственность |
-| --- | --- |
-| `platforms/sites.js` | Правила площадок по имени хоста. |
-| `platforms/video-labels.js` | Поиск меток видеоплатформ и соответствующих карточек или плееров. |
-| `background.js`, `platforms/assistant-buttons.js` | Регистрация общего фильтра после предоставления доступа и проверка кнопок. |
-| `platforms/google/start.js` | Создаёт объекты и передаёт им зависимости для Google Поиска. |
-| `platforms/google/ai-mode-detector.js` | Находит вкладку «Режим ИИ» в панели поиска. |
-| `platforms/google/overview-detector.js` | Находит карточки обзоров и исключает обычную выдачу. |
-| `core/filter-engine.js` | Объединяет совпадения, считает уникальные элементы и применяет действие только при изменениях. |
-| `core/page-controller.js` | Следит за DOM и настройками, объединяет изменения за кадр и отвечает на запросы счётчика. |
-| `actions/hide.js`, `actions/hide.css` | Устанавливают и снимают скрытие без удаления содержимого. |
-| `shared/settings.js` | Читает и сохраняет локальные настройки, сообщает об изменениях. |
-| `popup/` | Отображает состояние активной вкладки и обрабатывает действия пользователя. |
-
-### Как расширить фильтр
-
-- **Новое правило.** Реализуйте `detect(root)`, возвращающий итерируемую коллекцию DOM-элементов без изменения страницы. Подключите файл в манифесте до `start.js` и добавьте экземпляр в массив детекторов. Если правило зависит от нового атрибута, добавьте его в список наблюдаемых.
-- **Новый сайт.** Для простых правил добавьте селекторы в `platforms/sites.js` и адрес в соответствующую запись манифеста. Для сложной логики создайте папку в `platforms/` со своим детектором и точкой входа. Добавьте отдельную запись `content_scripts` с адресами сайта, общими скриптами и файлами платформы. Проверьте подписи в окне расширения.
-- **Новый режим.** Передайте в `FilterEngine` объект с методами `apply(element)` и `restore(element)`. Действие должно оставаться обратимым. Для смены режима очистите предыдущий движок методом `clear()` перед повторным сканированием.
-
-### Проверка
-
-Для автоматических тестов нужны Node.js 22.13+ и npm. Запустите из корня проекта
-
-```sh
-npm ci
-npm test
-```
-
-Тесты в `tests/` используют jsdom и локальные примеры разметки. Они проверяют загрузку скриптов в порядке манифеста, распознавание обзоров, смену настроек, динамические изменения, защиту обычных результатов и совместную работу детекторов.
-
-После правок нажмите «Перезагрузить» на странице отладки Firefox и обновите выдачу. На странице с обзором выключите и снова включите фильтр. Проверьте, что обзор возвращается и исчезает, счётчик меняется, а обычные ссылки остаются видимыми.
+For selector research, see [Stevo’s AI Blocklist](https://github.com/Stevoisiak/Stevos-AI-Blocklist). Platform references include [YouTube](https://support.google.com/youtube/answer/15447836?hl=en), [TikTok](https://support.tiktok.com/en/using-tiktok/creating-videos/ai-generated-content), and [Meta](https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/).

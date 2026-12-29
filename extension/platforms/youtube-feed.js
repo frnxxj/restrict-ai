@@ -38,6 +38,9 @@ globalThis.AntiAI.YouTubeFeed = class YouTubeFeed {
     });
   }
 
+  get warnings() {
+    return this.#notices.warnings;
+  }
   setEnabled(on) {
     this.#enabled = on;
     if (!on) this.clear();

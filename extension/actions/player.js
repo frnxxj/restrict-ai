@@ -187,8 +187,9 @@
       } else if (state && !state.revealed) this.#syncVideos(el, state);
     }
 
-    apply(el) {
+    apply(el, notice) {
       if (
+        !notice &&
         !el.matches(
           "#movie_player,#player-container-outer,#player-container-inner,#player,#player-container,video",
         )
@@ -201,7 +202,7 @@
       reveal.className = "antiai-open";
 
       button.setAttribute("data-antiai-spoiler", "");
-      reveal.setAttribute("aria-label", "Показать видео с пометкой ИИ");
+      reveal.setAttribute("aria-label", "Reveal this video");
       const canvas = document.createElement("canvas");
       const warning = document.createElement("span");
       warning.className = "antiai-warning";
@@ -218,19 +219,28 @@
       );
       icon.append(path);
       const title = document.createElement("strong");
-      title.textContent = "This video was created using AI";
+      title.textContent = notice?.title ?? "This video was created using AI";
       const hint = document.createElement("span");
-      hint.textContent = "Click here if you want to watch the video";
+      hint.textContent = notice?.hint ?? "Click to reveal the video";
+      if (notice) {
+        button.classList.add("antiai-notice");
+        button.dataset.preview = String(!notice.player);
+        reveal.setAttribute(
+          "aria-label",
+          notice.title + ". " + notice.hint + ". Click to reveal",
+        );
+      }
       const close = document.createElement("button");
       close.type = "button";
       close.className = "antiai-dismiss";
       close.setAttribute(
         "aria-label",
-        "Закрыть предупреждение, оставить видео скрытым",
+        "Dismiss warning and keep content covered",
       );
       warning.append(icon, title, hint, close);
       button.append(canvas, reveal, warning);
       const state = {
+        onReveal: notice?.onReveal,
         button,
         host,
         key: this.#key(el),
@@ -242,6 +252,8 @@
         host.setAttribute("data-antiai-relative", "");
       host.setAttribute("data-antiai-covered", "");
       host.append(button);
+      if (notice && !notice.player)
+        host.setAttribute("data-antiai-preview", "");
       if (window.ResizeObserver && window.IntersectionObserver)
         state.dust = new Dust(canvas);
       state.pause = (e) => {
@@ -296,6 +308,8 @@
       state.button.remove();
       state.host.removeAttribute("data-antiai-relative");
       state.host.removeAttribute("data-antiai-covered");
+      state.host.removeAttribute("data-antiai-preview");
+      state.onReveal?.();
       for (const type of ["play", "volumechange", "loadedmetadata"])
         el.removeEventListener(type, state.pause, true);
     }
@@ -303,6 +317,7 @@
     restore(el) {
       const state = this.#states.get(el);
       if (!state) return super.restore(el);
+      state.onReveal = null;
       if (!state.revealed) this.#remove(el, state);
       for (const [video, volume] of state.volumes) {
         if (video.volume === 0) video.volume = volume;

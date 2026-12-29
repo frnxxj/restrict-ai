@@ -41,6 +41,13 @@ async function fixture(t) {
     },
   );
   w.AntiAI = {};
+  for (const file of ["hide", "player"])
+    w.eval(
+      readFileSync(
+        path.join(__dirname, "../extension/actions", file + ".js"),
+        "utf8",
+      ),
+    );
   let notify;
   w.IntersectionObserver = class {
     constructor(cb) {
@@ -180,4 +187,16 @@ test("Weak evidence gives dismissible notices and no hidden cards", async (t) =>
   doc.querySelector("ytd-video-renderer a").href = "/watch?v=" + other;
   feed.detect(doc);
   assert.equal(doc.querySelectorAll(".antiai-notice").length, 0);
+});
+test("AI topic covers the thumbnail only and leaves the title clickable", async (t) => {
+  const { feed, w, doc } = await fixture(t);
+  const card = doc.querySelector("ytd-rich-item-renderer");
+  card.innerHTML =
+    '<ytd-thumbnail><a href="/watch?v=a1234567890">Thumbnail</a></ytd-thumbnail><h3>AI agents play Skyblock</h3>';
+  assert.equal(feed.detect(doc).length, 0);
+  assert.ok(card.querySelector("ytd-thumbnail .antiai-notice canvas"));
+  assert.equal(card.querySelector("h3").textContent, "AI agents play Skyblock");
+  card.querySelector(".antiai-open").click();
+  feed.detect(doc);
+  assert.equal(card.querySelector(".antiai-notice"), null);
 });

@@ -1,0 +1,43 @@
+main {
+  max-width: 1160px;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 24px;
+  margin: 32px 0;
+}
+.thumbnail-container {
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #141618;
+  margin-bottom: 16px;
+}
+.art {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  letter-spacing: -0.05em;
+  font:
+    bold 40px "Segoe UI",
+    sans-serif;
+  background:
+    linear-gradient(28deg, #206448 26%, transparent 26%),
+    linear-gradient(-16deg, #357268 18%, transparent 18%),
+    linear-gradient(#1986eb, #a3ded4);
+}
+article:nth-child(2) .art {
+  background:
+    radial-gradient(circle, #a53949 16%, transparent 17%),
+    repeating-radial-gradient(circle, #341827 4px, #17131b 8px, #301629 12px);
+}
+article:nth-child(3) .art {
+  background:
+    linear-gradient(-30deg, #48235e 40%, transparent 40%),
+    linear-gradient(39deg, #8c50be 48%, #ed9573 48%);
+}
+h3 {
+  font-size: 16px;
+  margin: 0 0 4px;
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-US">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>AntiAI · Thumbnail preview</title>
+  <link rel="stylesheet" href="demo.css" /><link
+    rel="stylesheet"
+    href="thumbnails.css"
+  />
+  <link rel="stylesheet" href="../actions/player.css" /><link
+    rel="stylesheet"
+    href="../actions/notices.css"
+  />
+  <main>
+    <header>
+      <img src="../icon.svg" width="32" alt="" /> AntiAI
+      <span>Thumbnail preview</span>
+    </header>
+    <h1>Take a closer look</h1>
+    <p>
+      Click a cover to reveal it. The × dismisses the notice and keeps the
+      animation. These sample covers illustrate possible AI use, not confirmed
+      generation.
+    </p>
+    <div class="gallery">
+      <article>
+        <div class="thumbnail-container"><div class="art">SKYBLOCK</div></div>
+        <h3>Can AI agents survive Skyblock?</h3>
+        <small>Game Lab · 29:53</small>
+      </article>
+      <article>
+        <div class="thumbnail-container"><div class="art">ON AIR</div></div>
+        <h3>Inside a late-night radio studio</h3>
+        <small>After Hours · 12:08</small>
+      </article>
+      <article>
+        <div class="thumbnail-container"><div class="art">NORTH</div></div>
+        <h3>A weekend in the mountains</h3>
+        <small>Trail Notes · 6:46</small>
+      </article>
+    </div>
+    <button id="reset">Reset covers</button>
+  </main>
+  <script src="../shared/settings.js"></script>
+  <script src="../actions/hide.js"></script>
+  <script src="../actions/player.js"></script>
+  <script src="../platforms/video-evidence.js"></script>
+  <script src="thumbnails.js"></script>
+</html>

@@ -1,0 +1,51 @@
+button[data-antiai-web-ui] {
+  all: initial !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 8px 0 !important;
+  padding: 8px 16px !important;
+  border-radius: 16px !important;
+  background: linear-gradient(115deg, #273637ed, #161c21e6) !important;
+  backdrop-filter: blur(16px) !important;
+  box-shadow:
+    inset 0 0 0 1px #ffffff38,
+    0 4px 16px #0002 !important;
+  color: #fafafa !important;
+  cursor: pointer !important;
+  font:
+    13px/20px "Segoe UI",
+    sans-serif !important;
+  position: relative !important;
+  z-index: 2 !important;
+  pointer-events: auto !important;
+}
+button[data-antiai-web-ui] strong {
+  font:
+    600 13px/20px "Segoe UI",
+    sans-serif !important;
+  color: #fff !important;
+}
+button[data-antiai-web-ui] strong::before {
+  content: "AI";
+  color: #99e7cf;
+  margin-right: 8px;
+  letter-spacing: 1px;
+}
+button[data-antiai-web-ui="note"] strong::before {
+  content: "◇";
+  color: #ffd691;
+}
+button[data-antiai-web-ui] span {
+  font:
+    500 13px/20px "Segoe UI",
+    sans-serif !important;
+  color: #a6e2ce !important;
+}
+button[data-antiai-web-ui]:focus-visible {
+  outline: 2px solid #91dabc !important;
+}

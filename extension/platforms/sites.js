@@ -62,7 +62,7 @@
     ],
   };
   const yandex = [
-    "Яндекс",
+    "Yandex",
     [
       'a.HeaderNav-Tab[href^="/alice"]',
       'a.HeaderNav-Tab[href*=".ru/alice"]',

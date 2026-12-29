@@ -10,7 +10,7 @@
         (el) => {
           if (
             el.closest(
-              'article,[contenteditable="true"],[role="dialog"],[role="menu"],[role="toolbar"]',
+              '[data-antiai-web-ui],article,[contenteditable]:not([contenteditable=false]),[role="dialog"],[role="menu"],[role="toolbar"]',
             ) ||
             el.matches('[aria-expanded="true"],[type="submit"]') ||
             (el.form && el.type === "submit")
@@ -45,6 +45,6 @@
     new OptionalSettings(browser.storage),
     browser.runtime,
     ["aria-label", "title", "role", "aria-expanded", "type"],
-    "Кнопки ИИ",
+    "Web filter",
   ).start();
 })();

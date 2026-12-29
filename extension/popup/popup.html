@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en-US">
   <meta charset="utf-8" />
   <title>AntiAI</title>
   <link rel="stylesheet" href="popup.css" />
@@ -7,27 +7,28 @@
     <img src="../icon.svg" width="30" height="30" alt="" /><b>AntiAI</b
     ><sup id="version"></sup>
     <label
-      ><span id="state">Фильтр</span
+      ><span id="state">Filter</span
       ><input
         id="toggle"
         type="checkbox"
         role="switch"
-        aria-label="Скрывать ИИ-элементы"
+        aria-label="Filter AI content"
         disabled
     /></label>
   </header>
   <main aria-live="polite">
     <strong id="count">—</strong>
-    <h1>Элементов скрыто на странице</h1>
-    <p id="info">Проверяем вкладку…</p>
+    <h1>Items hidden on this page</h1>
+    <div id="warnings" hidden></div>
+    <p id="info">Checking this tab…</p>
   </main>
   <footer>
     <span id="site">AntiAI</span
     ><button
       aria-expanded="false"
       aria-controls="details"
-      aria-label="Настройки"
-      title="Настройки"
+      aria-label="Settings"
+      title="Settings"
     >
       <svg
         width="18"
@@ -46,30 +47,42 @@
     </button>
   </footer>
   <section id="details" hidden>
-    <label><input id="tips" type="checkbox" />Показывать подсказки</label
-    ><label
-      ><input id="extra" type="checkbox" disabled />Кнопки ИИ на других
-      HTTPS-сайтах</label
-    ><small id="access"
-      >Нужен доступ к этим сайтам. После изменения обновите открытые
-      страницы.</small
+    <label><input id="tips" type="checkbox" />Show tips</label>
+    <label
+      ><input id="extra" type="checkbox" disabled />Filter all HTTPS
+      sites</label
+    >
+    <small id="access"
+      >Check posts, media, and chats locally. Reload open tabs after granting
+      access.</small
     >
     <label
-      ><input id="topics" type="checkbox" disabled />Скрывать видео и Shorts об
-      ИИ</label
-    ><small
-      >По названию ролика, даже без пометки YouTube. Например, Claude, MCP и
-      Google Antigravity.</small
+      ><input id="webTopics" type="checkbox" disabled />Collapse posts about
+      AI</label
+    >
+    <small>When off, articles about AI get a notice instead.</small>
+    <label
+      ><input id="topics" type="checkbox" disabled />Hide YouTube videos and
+      Shorts about AI</label
+    >
+    <small
+      >Match titles that name tools such as Claude or Google Antigravity.</small
     >
     <label
-      ><input id="feed" type="checkbox" disabled />Проверять ленту
-      YouTube</label
-    ><small
-      >Проверяет метки, теги, описания и обложки без cookies. Увеличивает расход
-      трафика.</small
+      ><input id="feed" type="checkbox" disabled />Check YouTube thumbnails and
+      metadata</label
     >
+    <small
+      >Checks labels, tags, descriptions, and thumbnails without cookies. Uses
+      extra data.</small
+    >
+    <a href="../demo/thumbnails.html" target="_blank" rel="noopener"
+      >Preview animated covers ↗</a
+    ><br /><a href="../demo/web.html" target="_blank" rel="noopener"
+      >Test website filters ↗</a
+    ><br />
     <a href="../demo/index.html" target="_blank" rel="noopener"
-      >Проверить фильтр видео ↗</a
+      >Test video filters ↗</a
     >
   </section>
   <script src="../shared/settings.js"></script>

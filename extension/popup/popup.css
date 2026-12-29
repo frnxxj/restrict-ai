@@ -108,6 +108,8 @@ button[aria-expanded="true"] {
   background: #505054;
 }
 section {
+  max-height: 304px;
+  overflow: auto;
   padding: 12px 16px;
   border-top: 1px solid #262628;
 }
@@ -128,4 +130,13 @@ section a {
   display: inline-block;
   margin-top: 12px;
   color: #a6e2ce;
+}
+section label + label,
+section small + label {
+  margin-top: 12px;
+}
+#warnings {
+  color: #f5d399;
+  font-size: 13px;
+  margin: 4px 0;
 }
