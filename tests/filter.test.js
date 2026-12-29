@@ -329,7 +329,7 @@ test("spoiler keeps the player size, reveals once and resets on the next video",
     "https://www.youtube.com/watch?v=test",
   );
   const player = p.doc.querySelector("#movie_player");
-  const overlay = () => player.querySelector("button[data-antiai-spoiler]");
+  const overlay = () => player.querySelector("[data-antiai-spoiler]");
   assert.ok(p.visible("#movie_player") && overlay());
   overlay().click();
   assert.equal(await p.count(), 0);
@@ -358,7 +358,7 @@ test("AI video starts at zero volume and the prior volume returns after navigati
   const button = p.doc.querySelector("[data-antiai-spoiler]");
   assert.equal(
     button.querySelector("strong").textContent,
-    "THIS VIDEO MAKE BY AI",
+    "This video was created using AI",
   );
   assert.equal(video.volume, 0);
   button.click();
@@ -367,4 +367,18 @@ test("AI video starts at zero volume and the prior volume returns after navigati
   await Promise.resolve();
   await p.count();
   assert.equal(video.volume, 0.64);
+});
+test("closing the glass notice keeps the video covered and silent", async (t) => {
+  const p = await page(
+    t,
+    '<ytd-watch-flexy><div id="movie_player"><video></video></div><ytd-watch-metadata><badge-shape aria-label="Made with AI">AI</badge-shape></ytd-watch-metadata></ytd-watch-flexy>',
+    true,
+    "https://www.youtube.com/watch?v=test",
+  );
+  p.doc.querySelector(".antiai-dismiss").click();
+  assert.equal(p.doc.querySelector(".antiai-warning"), null);
+  assert.equal(p.doc.querySelector("video").volume, 0);
+  assert.equal(await p.count(), 1);
+  p.doc.querySelector(".antiai-open").click();
+  assert.equal(await p.count(), 0);
 });

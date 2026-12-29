@@ -20,6 +20,17 @@
       this.visibility.observe(canvas);
       this.#motion.addEventListener("change", this.#restart);
       document.addEventListener("visibilitychange", this.#restart);
+      this.panel = canvas.parentElement.querySelector(".antiai-warning");
+      this.resize.observe(this.panel);
+      this.sprite = document.createElement("canvas");
+      this.sprite.width = this.sprite.height = 48;
+      const paint = this.sprite.getContext("2d");
+      const glow = paint.createRadialGradient(24, 24, 0, 24, 24, 24);
+      glow.addColorStop(0, "#ffffffaa");
+      glow.addColorStop(0.42, "#ffffff46");
+      glow.addColorStop(1, "#ffffff00");
+      paint.fillStyle = glow;
+      paint.fillRect(0, 0, 48, 48);
       this.#reset();
     }
 
@@ -34,17 +45,21 @@
       this.canvas.width = Math.round(w * scale);
       this.canvas.height = Math.round(h * scale);
       this.ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      this.glass = {
+        x: (w - this.panel.offsetWidth) / 2,
+        y: (h - this.panel.offsetHeight) / 2,
+      };
       this.width = w;
       this.height = h;
       const random = Math.random;
       this.#particles = Array.from(
-        { length: Math.min(14000, Math.floor((w * h) / 27)) },
+        { length: Math.min(14000, Math.floor((w * h) / 160)) },
         () => ({
           x: random() * (w + 24) - 12,
           y: random() * (h + 24) - 12,
           phase: random() * Math.PI * 2,
           speed: 0.65 + random() * 1.7,
-          size: 0.65 + random() * 1.1,
+          size: 1.2 + random() * 2.8,
           radius: 2 + random() * 9,
           brightness: 0.53 + random() * 0.47,
         }),
@@ -68,6 +83,7 @@
       const ctx = this.ctx;
       ctx.clearRect(0, 0, this.width, this.height);
       ctx.fillStyle = "#fff";
+      const glass = this.panel.isConnected && this.glass.x < this.width / 2;
       for (const p of this.#particles) {
         const t = now * 0.001 * p.speed + p.phase;
         ctx.globalAlpha =
@@ -75,12 +91,25 @@
           (0.71 +
             (reduced ? 0.17 : 0.29) *
               Math.sin(t * (reduced ? 0.8 : 1.63) + p.phase));
-        ctx.fillRect(
-          reduced ? p.x : p.x + Math.sin(t) * p.radius,
-          reduced ? p.y : p.y + Math.cos(t * 0.77 + p.phase) * p.radius,
-          p.size,
-          p.size,
-        );
+        const x = reduced ? p.x : p.x + Math.sin(t) * p.radius;
+        const y = reduced ? p.y : p.y + Math.cos(t * 0.77 + p.phase) * p.radius;
+        if (
+          glass &&
+          x > this.glass.x &&
+          x < this.width - this.glass.x &&
+          y > this.glass.y &&
+          y < this.height - this.glass.y
+        ) {
+          ctx.globalAlpha *= 0.48;
+          const radius = p.size * 2.6;
+          ctx.drawImage(
+            this.sprite,
+            x - radius,
+            y - radius,
+            radius * 2,
+            radius * 2,
+          );
+        } else ctx.fillRect(x, y, p.size, p.size);
       }
     };
 
@@ -145,10 +174,13 @@
       )
         return super.apply(el);
       const host = el.matches("video") ? el.parentElement : el;
-      const button = document.createElement("button");
-      button.type = "button";
+      const button = document.createElement("div");
+      const reveal = document.createElement("button");
+      reveal.type = "button";
+      reveal.className = "antiai-open";
+
       button.setAttribute("data-antiai-spoiler", "");
-      button.setAttribute("aria-label", "Показать видео с пометкой ИИ");
+      reveal.setAttribute("aria-label", "Показать видео с пометкой ИИ");
       const canvas = document.createElement("canvas");
       const warning = document.createElement("span");
       warning.className = "antiai-warning";
@@ -156,20 +188,27 @@
         "http://www.w3.org/2000/svg",
         "svg",
       );
-      icon.setAttribute("viewBox", "0 0 24 24");
+      icon.setAttribute("viewBox", "0 0 72 64");
       icon.setAttribute("aria-hidden", "true");
       const path = document.createElementNS(icon.namespaceURI, "path");
       path.setAttribute(
         "d",
-        "M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3Z M12 9v5 M12 17.4v.1",
+        "M21 59H12Q1 59 7 48L29 10Q36 -1 43 10L65 48Q71 59 60 59H51 M36 28V44 M36 59V59.1",
       );
       icon.append(path);
       const title = document.createElement("strong");
-      title.textContent = "THIS VIDEO MAKE BY AI";
+      title.textContent = "This video was created using AI";
       const hint = document.createElement("span");
-      hint.textContent = "Нажмите, чтобы открыть без звука";
-      warning.append(icon, title, hint);
-      button.append(canvas, warning);
+      hint.textContent = "Click here if you want to watch the video";
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "antiai-dismiss";
+      close.setAttribute(
+        "aria-label",
+        "Закрыть предупреждение, оставить видео скрытым",
+      );
+      warning.append(icon, title, hint, close);
+      button.append(canvas, reveal, warning);
       const state = {
         button,
         host,
@@ -204,6 +243,11 @@
       button.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (e.target === close) {
+          warning.remove();
+          reveal.focus({ preventScroll: true });
+          return;
+        }
         if (state.revealed || state.timer) return;
         if (!window.matchMedia) {
           this.#remove(el, state);
