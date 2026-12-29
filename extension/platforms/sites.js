@@ -1,6 +1,8 @@
 "use strict";
 (() => {
   const sites = {
+    "www.tiktok.com": ["TikTok", []],
+    "www.instagram.com": ["Instagram", []],
     "www.youtube.com": [
       "YouTube",
       [
@@ -87,16 +89,30 @@
   }
   const { FilterEngine, HideAction, PageController, Settings } =
     globalThis.AntiAI;
-  const engine = new FilterEngine(
-    [new SiteDetector(site[1])],
-    new HideAction(),
-  );
+  const detectors = site[1].length ? [new SiteDetector(site[1])] : [];
+  const videos = [
+    "www.youtube.com",
+    "www.tiktok.com",
+    "www.instagram.com",
+  ].includes(location.hostname);
+  if (videos)
+    detectors.push(new globalThis.AntiAI.VideoLabelDetector(location.hostname));
+  const engine = new FilterEngine(detectors, new HideAction());
   new PageController(
     engine,
     new Settings(browser.storage),
     browser.runtime,
-    ["id", "href", "aria-label", "data-testid", "chip-style", "data-mode"],
+    [
+      "id",
+      "href",
+      "aria-label",
+      "data-testid",
+      "chip-style",
+      "data-mode",
+      "title",
+      "data-e2e",
+    ],
     site[0],
-    false,
+    videos,
   ).start();
 })();

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AntiAI",
-  "version": "0.3.0",
-  "description": "Скрывает ИИ-обзоры, вкладки и кнопки ассистентов в поиске, на YouTube, Reddit и X.",
+  "version": "0.4.0",
+  "description": "Скрывает видео с маркировкой ИИ, ИИ-обзоры и кнопки ассистентов.",
   "browser_specific_settings": {
     "gecko": {
       "id": "google-overview@antiai.local",
@@ -56,13 +56,16 @@
         "https://yandex.ru/search*",
         "https://yandex.com/search*",
         "https://yandex.by/search*",
-        "https://yandex.kz/search*"
+        "https://yandex.kz/search*",
+        "https://www.tiktok.com/*",
+        "https://www.instagram.com/*"
       ],
       "js": [
         "shared/settings.js",
         "core/filter-engine.js",
         "core/page-controller.js",
         "actions/hide.js",
+        "platforms/video-labels.js",
         "platforms/sites.js"
       ],
       "css": ["actions/hide.css"],

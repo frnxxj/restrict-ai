@@ -1,0 +1,91 @@
+body {
+  background: #181b1e;
+  color: #f4f6f7;
+  font:
+    16px/1.5 "Segoe UI",
+    sans-serif;
+  margin: 0;
+}
+main {
+  max-width: 960px;
+  margin: 5vh auto;
+  padding: 24px;
+}
+main > header,
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+main > header {
+  font-weight: bold;
+  font-size: 20px;
+}
+main > header span {
+  font-size: 14px;
+  color: #90d9bd;
+  border-left: 1px solid #53615e;
+  padding-left: 12px;
+}
+h1 {
+  font-size: clamp(28px, 5vw, 44px);
+  margin: 38px 0 0;
+  letter-spacing: -0.03em;
+}
+p {
+  max-width: 680px;
+  color: #bbc4cb;
+}
+.bar {
+  margin: 26px 0;
+  gap: 20px;
+}
+button {
+  border: none;
+  background: #93e2c5;
+  color: #10352a;
+  font:
+    600 16px "Segoe UI",
+    sans-serif;
+  border-radius: 8px;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+output {
+  color: #93e2c5;
+}
+section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+}
+section > * {
+  background: #282d32;
+  border: 1px solid #384149;
+  border-radius: 14px;
+  padding: 16px;
+}
+section div {
+  background: linear-gradient(125deg, #224756, #346458);
+  font: bold 40px monospace;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  color: #d4ede8;
+}
+section > :nth-child(even) div {
+  background: linear-gradient(125deg, #404065, #69526f);
+}
+small,
+em {
+  color: #bbc4cb;
+  font-style: normal;
+}
+h3 {
+  margin: 4px 0 10px;
+}
+article span,
+yt-badge-shape {
+  color: #9fe0c8;
+}

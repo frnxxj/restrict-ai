@@ -220,3 +220,59 @@ test("optional mode ignores articles, links, forms and unrelated controls", asyn
   await new Promise((resolve) => setImmediate(resolve));
   assert.ok(p.visible("#ask"));
 });
+test("YouTube badge hides its card but not a title or a camera label", async (t) => {
+  const p = await page(
+    t,
+    `<ytd-rich-item-renderer id="marked"><yt-badge-shape>Создано с помощью ИИ</yt-badge-shape></ytd-rich-item-renderer><ytd-video-renderer id="plain"><h3>Made with AI</h3><yt-badge-shape>Снято на камеру</yt-badge-shape></ytd-video-renderer>`,
+    true,
+    "https://www.youtube.com/",
+  );
+  assert.equal(await p.count(), 1);
+  assert.ok(p.visible("#plain") && !p.visible("#marked"));
+  p.toggle(false);
+  assert.ok(p.visible("#marked"));
+});
+test("Watch page pauses a marked video, restores on reuse and ignores recommendations", async (t) => {
+  const p = await page(
+    t,
+    `<ytd-watch-flexy><div id="player"><video></video></div><ytd-watch-metadata><yt-list-item-view-model><span>Снято на камеру</span></yt-list-item-view-model></ytd-watch-metadata><div id="related"><ytd-compact-video-renderer><yt-badge-shape>Made with AI</yt-badge-shape></ytd-compact-video-renderer></div></ytd-watch-flexy>`,
+    true,
+    "https://www.youtube.com/watch?v=test",
+  );
+  assert.ok(p.visible("#player"));
+  const video = p.doc.querySelector("video");
+  let pauses = 0;
+  video.pause = () => pauses++;
+  Object.defineProperty(video, "paused", { value: false });
+  const label = p.doc.querySelector("span");
+  label.textContent = "Made with AI";
+  await Promise.resolve();
+  assert.equal(await p.count(), 2);
+  assert.ok(!p.visible("#player"));
+  assert.equal(pauses, 1);
+  video.dispatchEvent(new p.doc.defaultView.Event("play"));
+  assert.equal(pauses, 2);
+  label.textContent = "Captured with a camera";
+  await Promise.resolve();
+  assert.equal(await p.count(), 1);
+  assert.ok(p.visible("#player"));
+  video.dispatchEvent(new p.doc.defaultView.Event("play"));
+  assert.equal(pauses, 2);
+});
+for (const [site, badge] of [
+  ["www.tiktok.com", '<span data-e2e="aigc-label">AI-generated</span>'],
+  ["www.instagram.com", "<header><span>AI info</span></header>"],
+]) {
+  test(site + " keeps photos and captions visible", async (t) => {
+    const p = await page(
+      t,
+      `<article id="marked"><video></video>${badge}</article><article id="photo">${badge}</article><article id="caption"><video></video><figcaption>Made with AI</figcaption></article>`,
+      true,
+      "https://" + site + "/",
+    );
+    assert.equal(await p.count(), 1);
+    assert.ok(
+      !p.visible("#marked") && p.visible("#photo") && p.visible("#caption"),
+    );
+  });
+}
