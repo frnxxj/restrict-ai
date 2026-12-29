@@ -2,7 +2,8 @@
 globalThis.AntiAI.PageController = class PageController {
   #frame = null;
   #enabled = false;
-  #observer = new MutationObserver(() => this.schedule());
+  #paused = false;
+  #observer = new MutationObserver((records) => this.#changed(records));
 
   constructor(engine, settings, runtime, attributes, site, observeText = true) {
     this.site = site;
@@ -32,11 +33,15 @@ globalThis.AntiAI.PageController = class PageController {
     });
     this.runtime.onMessage.addListener((message) => {
       if (message?.type === "status") {
-        return ready.then(() => {
+        return ready.then(async () => {
+          this.#paused = (await this.settings.read()).paused === true;
           if (this.#frame !== null) this.#flush();
           return {
             count: this.engine.count,
             site: this.site,
+            host: location.hostname,
+            paused: this.#paused,
+            matches: this.engine.summary(),
             warnings: this.engine.detectors.reduce(
               (count, d) => count + (d.warnings || 0),
               0,
@@ -62,6 +67,10 @@ globalThis.AntiAI.PageController = class PageController {
     this.#flush();
   }
 
+  #changed(records) {
+    if (!this.web || this.web.note(records)) this.schedule();
+  }
+
   schedule() {
     if (this.#enabled && this.#frame === null) {
       this.#frame = requestAnimationFrame(() => this.#flush());
@@ -71,6 +80,8 @@ globalThis.AntiAI.PageController = class PageController {
   #flush() {
     if (this.#frame !== null) cancelAnimationFrame(this.#frame);
     this.#frame = null;
+    const pending = this.#observer.takeRecords();
+    if (pending.length) this.web?.note(pending);
     if (this.#enabled) this.engine.scan(document);
     else this.engine.clear();
   }

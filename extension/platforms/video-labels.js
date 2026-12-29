@@ -1,5 +1,6 @@
 "use strict";
 globalThis.AntiAI.VideoLabelDetector = class VideoLabelDetector {
+  reason = "badge";
   // Keep confirmed IDs in this document only, never in browsing history or storage.
   #confirmed = new Set();
 
