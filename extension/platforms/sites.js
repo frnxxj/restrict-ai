@@ -103,7 +103,7 @@
       ? new globalThis.AntiAI.PlayerAction()
       : new HideAction(),
   );
-  new PageController(
+  const controller = new PageController(
     engine,
     new Settings(browser.storage),
     browser.runtime,
@@ -120,5 +120,10 @@
     ],
     site[0],
     videos,
-  ).start();
+  );
+  if (location.hostname === "www.youtube.com" && window.IntersectionObserver)
+    detectors.push(
+      new globalThis.AntiAI.YouTubeFeed(() => controller.schedule()),
+    );
+  controller.start();
 })();

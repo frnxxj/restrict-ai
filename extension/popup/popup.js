@@ -29,6 +29,10 @@ class PopupController {
         extra.disabled = false;
       }
     };
+    const feed = document.getElementById("feed");
+    feed.checked = (await browser.storage.local.get("feed")).feed !== false;
+    feed.disabled = false;
+    feed.onchange = () => this.#save({ feed: feed.checked });
     const gear = document.querySelector("button");
     const details = document.getElementById("details");
     gear.onclick = () => {

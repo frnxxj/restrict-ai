@@ -22,6 +22,7 @@ globalThis.AntiAI.FilterEngine = class FilterEngine {
   }
 
   clear() {
+    for (const detector of this.detectors) detector.clear?.();
     this.#reconcile(new Set());
   }
 

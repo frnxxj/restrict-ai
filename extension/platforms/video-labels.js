@@ -40,6 +40,9 @@ globalThis.AntiAI.VideoLabelDetector = class VideoLabelDetector {
     const label = (el.getAttribute("aria-label") || "")
       .replace(/\s+/g, " ")
       .trim();
+    return VideoLabelDetector.isOfficialLabel(label);
+  }
+  static isOfficialLabel(label) {
     return /^(?:ИИ: контент создан с помощью ИИ|AI: content was made with AI|создано с помощью ИИ|made with AI)$/iu.test(
       label,
     );

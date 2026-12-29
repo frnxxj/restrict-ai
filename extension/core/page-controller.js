@@ -2,7 +2,7 @@
 globalThis.AntiAI.PageController = class PageController {
   #frame = null;
   #enabled = false;
-  #observer = new MutationObserver(() => this.#schedule());
+  #observer = new MutationObserver(() => this.schedule());
 
   constructor(engine, settings, runtime, attributes, site, observeText = true) {
     this.site = site;
@@ -48,7 +48,7 @@ globalThis.AntiAI.PageController = class PageController {
     this.#flush();
   }
 
-  #schedule() {
+  schedule() {
     if (this.#enabled && this.#frame === null) {
       this.#frame = requestAnimationFrame(() => this.#flush());
     }
