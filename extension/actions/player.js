@@ -153,6 +153,10 @@
       return count;
     }
 
+    isRevealed(el) {
+      return this.#states.get(el)?.revealed === true;
+    }
+
     #key(el) {
       return (
         el.closest("ytd-watch-flexy")?.getAttribute("video-id") ||

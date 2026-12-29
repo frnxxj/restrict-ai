@@ -1,6 +1,12 @@
 "use strict";
 const id = "assistant-buttons";
-async function syncAccess() {
+// Permission events can overlap: run one update at a time.
+let queue = Promise.resolve();
+function syncAccess() {
+  queue = queue.then(update, update);
+  return queue;
+}
+async function update() {
   const allowed = await browser.permissions.contains({
     origins: ["https://*/*"],
   });
@@ -15,10 +21,12 @@ async function syncAccess() {
         matches: ["https://*/*"],
         excludeMatches: entries.flatMap((entry) => entry.matches),
         js: [
+          "shared/reasons.js",
           "shared/settings.js",
           "core/filter-engine.js",
           "core/page-controller.js",
           "actions/hide.js",
+          "platforms/web-adapters.js",
           "platforms/web.js",
           "platforms/assistant-buttons.js",
         ],

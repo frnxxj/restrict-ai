@@ -1,5 +1,6 @@
 "use strict";
 globalThis.AntiAI.GoogleOverviewDetector = class GoogleOverviewDetector {
+  reason = "feature";
   #label = /^(?:обзор от ии|обзор на основе ии|ai overview|ai overviews)$/iu;
   #roots = "[data-mcpr],.M8OgIe,.hdzaWe,[data-attrid='AIOverview']";
   #ignored = "a,nav,form,[role=link],button";

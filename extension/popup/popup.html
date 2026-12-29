@@ -16,15 +16,28 @@
         disabled
     /></label>
   </header>
-  <main aria-live="polite">
-    <strong id="count">—</strong>
-    <h1>Items hidden on this page</h1>
-    <div id="warnings" hidden></div>
-    <p id="info">Checking this tab…</p>
+  <main>
+    <div aria-live="polite">
+      <strong id="count">—</strong>
+      <h1>Items hidden on this page</h1>
+      <div id="warnings" hidden></div>
+      <p id="info">Checking this tab…</p>
+    </div>
+    <label id="siteRow" hidden
+      ><input id="siteFilter" type="checkbox" role="switch" /><span
+        id="siteLabel"
+      ></span
+    ></label>
+    <div id="found" hidden>
+      <h2 id="foundTitle">What was found</h2>
+      <ul id="reasons" aria-labelledby="foundTitle"></ul>
+    </div>
   </main>
   <footer>
     <span id="site">AntiAI</span
     ><button
+      id="settings"
+      type="button"
       aria-expanded="false"
       aria-controls="details"
       aria-label="Settings"
@@ -48,6 +61,10 @@
   </footer>
   <section id="details" hidden>
     <label><input id="tips" type="checkbox" />Show tips</label>
+    <div id="exceptions" hidden>
+      <h2 id="exceptionsTitle">Filtering is off on these sites</h2>
+      <ul id="exceptionList" aria-labelledby="exceptionsTitle"></ul>
+    </div>
     <label
       ><input id="extra" type="checkbox" disabled />Filter all HTTPS
       sites</label
@@ -61,6 +78,18 @@
       AI</label
     >
     <small>When off, articles about AI get a notice instead.</small>
+    <label
+      ><input id="webLabels" type="checkbox" disabled />Collapse labeled
+      content</label
+    >
+    <label
+      ><input id="webChats" type="checkbox" disabled />Collapse AI assistant
+      replies</label
+    >
+    <label
+      ><input id="webNotices" type="checkbox" disabled />Show notices for weaker
+      signals</label
+    >
     <label
       ><input id="topics" type="checkbox" disabled />Hide YouTube videos and
       Shorts about AI</label
@@ -85,6 +114,7 @@
       >Test video filters ↗</a
     >
   </section>
+  <script src="../shared/reasons.js"></script>
   <script src="../shared/settings.js"></script>
   <script src="popup.js"></script>
 </html>

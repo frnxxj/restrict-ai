@@ -1,6 +1,6 @@
 # Restrict AI
 
-**AntiAI 0.8.0** is a Firefox extension with a US English interface. It recognizes English and Russian labels. It filters AI features, collapses explicitly labeled content, and explains weaker signals without treating them as proof of authorship.
+**AntiAI 0.9.0** is a Firefox extension with a US English interface. It recognizes English and Russian labels. It filters AI features, collapses explicitly labeled content, and explains weaker signals without treating them as proof of authorship. See the [release notes](docs/releases/0.9.0.md).
 
 ![Animated covers in the thumbnail demo](docs/covers.png)
 
@@ -8,7 +8,7 @@
 
 1. Download the [project archive](https://github.com/frnxxj/restrict-ai/archive/refs/heads/main.zip) and extract it.
 2. In Firefox 140 or later, open `about:debugging#/runtime/this-firefox`.
-3. Select **Load Temporary Add-on**, then choose `extension/manifest.json`.
+3. Select **Load Temporary Add-on**, then choose `extension/manifest.json`, or an `AntiAI-0.9.0.zip` package if you have one. The package is not signed by Mozilla.
 4. Reload open pages. Firefox removes temporary extensions on restart.
 
 If you already linked the extension folder, click **Reload** in the debugging page and refresh your tabs.
@@ -17,15 +17,25 @@ If you already linked the extension folder, click **Reload** in the debugging pa
 
 Open AntiAI settings, enable **Filter all HTTPS sites**, approve the optional site access prompt, and reload open tabs. If you previously granted this permission for assistant buttons, the expanded filter uses that same permission.
 
-| Signal | Default behavior |
-| --- | --- |
-| Explicit AI label, generation attribute, or assistant sender role | Collapse the item with a **Show** button |
-| IPTC digital source type for generative AI in page metadata | Collapse the matching media asset |
-| AI editing label, generator hashtag, or caption mentioning AI | Show a dismissible notice |
-| AI topic in a post headline | Show a notice. Enable **Collapse posts about AI** to collapse matches |
-| Quoted text, code samples, and editable fields | Skip these areas |
+| Signal                                                                 | Default behavior                                                      |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Explicit AI label, generation attribute, or assistant sender role      | Collapse the item with a **Show** button                              |
+| IPTC digital source type for generative AI in page metadata            | Collapse the matching media asset                                     |
+| AI editing label, generator hashtag, or caption mentioning AI          | Show a dismissible notice                                             |
+| AI topic in a post headline                                            | Show a notice. Enable **Collapse posts about AI** to collapse matches |
+| The site files a post under an AI category or tag (**Filed under AI**) | Same as a headline topic                                              |
+| Quoted text, code samples, and editable fields                         | Skip these areas                                                      |
 
-The general filter uses the visible document structure and embedded JSON-LD. It makes no additional network requests and does not store or upload messages. It cannot verify authorship from writing style. Missing metadata, custom markup, closed shadow roots, frames, and browser-restricted pages can limit detection. See the [IPTC distinction between generated and edited media](https://iptc.org/news/google-ai-transparency-based-on-iptc-standards/).
+Card rules cover TechCrunch, DEV, Lobsters, Stack Overflow, Hacker News, mastodon.social, Magnific and Freepik, and Discourse forums. They also need **Filter all HTTPS sites**. See [filter rules](docs/filters.md).
+
+The general filter uses the visible document structure and embedded JSON-LD. It makes no additional network requests and does not store or upload messages. It cannot verify authorship from writing style. It does not analyze pixels. Missing metadata, changed markup, open or closed shadow roots, frames, HTTP pages, and browser-restricted pages can limit detection. See the [IPTC distinction between generated and edited media](https://iptc.org/news/google-ai-transparency-based-on-iptc-standards/).
+
+## Controls
+
+- A panel marks each match from the general filter. **Why?** shows the rule type and an explanation. **Show** reveals a collapsed item, and **Dismiss** closes a notice. Both work from the keyboard.
+- In the popup, **Filter on &lt;host&gt;** turns AntiAI off for that exact hostname. The exception is stored locally, survives reloads, and is independent of the main switch. Settings lists all exceptions.
+- **What was found** in the popup groups matches by reason.
+- Settings has separate switches: **Collapse labeled content**, **Collapse AI assistant replies**, **Show notices for weaker signals**, and **Collapse posts about AI**.
 
 ## Site-specific filters
 

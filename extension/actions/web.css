@@ -1,9 +1,9 @@
-button[data-antiai-web-ui] {
+[data-antiai-web-ui] {
   all: initial !important;
   display: flex !important;
+  flex-wrap: wrap !important;
   align-items: center !important;
-  justify-content: space-between !important;
-  gap: 16px !important;
+  gap: 8px 16px !important;
   width: fit-content !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
@@ -15,37 +15,59 @@ button[data-antiai-web-ui] {
   box-shadow:
     inset 0 0 0 1px #ffffff38,
     0 4px 16px #0002 !important;
-  color: #fafafa !important;
-  cursor: pointer !important;
-  font:
-    13px/20px "Segoe UI",
-    sans-serif !important;
   position: relative !important;
   z-index: 2 !important;
   pointer-events: auto !important;
 }
-button[data-antiai-web-ui] strong {
+[data-antiai-web-ui] strong {
+  all: unset !important;
   font:
     600 13px/20px "Segoe UI",
     sans-serif !important;
   color: #fff !important;
 }
-button[data-antiai-web-ui] strong::before {
+[data-antiai-web-ui] strong::before {
   content: "AI";
   color: #99e7cf;
   margin-right: 8px;
   letter-spacing: 1px;
 }
-button[data-antiai-web-ui="note"] strong::before {
+[data-antiai-web-ui="note"] strong::before {
   content: "◇";
   color: #ffd691;
 }
-button[data-antiai-web-ui] span {
+[data-antiai-web-ui] button {
+  all: unset !important;
+  box-sizing: border-box !important;
+  min-height: 24px !important;
+  padding: 2px 4px !important;
+  border-radius: 8px !important;
   font:
     500 13px/20px "Segoe UI",
     sans-serif !important;
   color: #a6e2ce !important;
+  cursor: pointer !important;
 }
-button[data-antiai-web-ui]:focus-visible {
+[data-antiai-web-ui] button:hover {
+  text-decoration: underline !important;
+}
+[data-antiai-web-ui] button:focus-visible {
   outline: 2px solid #91dabc !important;
+}
+[data-antiai-web-ui] [data-antiai-details] {
+  all: unset !important;
+  display: block !important;
+  flex-basis: 100% !important;
+  max-width: 480px !important;
+  font:
+    13px/20px "Segoe UI",
+    sans-serif !important;
+  color: #dfe5e8 !important;
+}
+[data-antiai-web-ui] [data-antiai-details][hidden] {
+  display: none !important;
+}
+/* Copies of a panel in a page snapshot, shown while the filter is off. */
+:root:not([data-antiai-on]) [data-antiai-web-ui] {
+  display: none !important;
 }

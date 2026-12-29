@@ -1,73 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const { join } = require("node:path");
-const { JSDOM } = require("jsdom");
-const manifest = require("../extension/manifest.json");
-const read = (file) =>
-  readFileSync(join(__dirname, "../extension", file), "utf8");
-
-async function page(
-  t,
-  html,
-  enabled = true,
-  url = "https://www.google.com/search?q=test",
-  optional = false,
-) {
-  const { window } = new JSDOM(html, {
-    url,
-    runScripts: "outside-only",
-    pretendToBeVisual: true,
-  });
-  t.after(async () => {
-    enabled = false;
-    await Promise.resolve();
-    await change?.({ enabled: { newValue: false } }, "local");
-    window.close();
-  });
-  const listeners = [];
-  const change = (changes, area) =>
-    Promise.all(listeners.map((fn) => fn(changes, area)));
-  let message;
-  window.browser = {
-    storage: {
-      local: { get: async () => ({ enabled, extraSites: optional }) },
-      onChanged: { addListener: (fn) => listeners.push(fn) },
-    },
-    runtime: { onMessage: { addListener: (fn) => (message = fn) } },
-  };
-  const entry = optional
-    ? {
-        ...manifest.content_scripts[1],
-        js: [
-          ...manifest.content_scripts[1].js.slice(0, -1),
-          "platforms/assistant-buttons.js",
-        ],
-      }
-    : manifest.content_scripts.find((script) =>
-        script.matches.some((pattern) => url.startsWith(pattern.slice(0, -1))),
-      );
-  for (const css of entry.css) {
-    const style = window.document.createElement("style");
-    style.textContent = read(css);
-    window.document.head.append(style);
-  }
-  for (const file of entry.js) window.eval(read(file));
-  const count = async () => (await message({ type: "status" })).count;
-  await count();
-  return {
-    api: window.AntiAI,
-    doc: window.document,
-    count,
-    visible: (selector) =>
-      window.getComputedStyle(window.document.querySelector(selector))
-        .display !== "none",
-    toggle: (value) => {
-      enabled = value;
-      return change({ enabled: { newValue: value } }, "local");
-    },
-  };
-}
+const { page } = require("./support/page.js");
 
 test("Russian and English cards are reversible, ordinary results stay visible", async (t) => {
   const p = await page(
@@ -76,7 +9,7 @@ test("Russian and English cards are reversible, ordinary results stay visible", 
   );
   assert.equal(await p.count(), 2);
   assert.ok(!p.visible("#ru") && !p.visible("#en") && p.visible("#link"));
-  p.toggle(false);
+  await p.toggle(false);
   assert.equal(await p.count(), 0);
   assert.ok(p.visible("#ru") && p.visible("#en"));
 });
@@ -88,7 +21,7 @@ test("disabled at startup, nested matches counted once", async (t) => {
     false,
   );
   assert.equal(await p.count(), 0);
-  p.toggle(true);
+  await p.toggle(true);
   assert.equal(await p.count(), 1);
 });
 
@@ -154,7 +87,7 @@ test("AI Mode disappears with its tab wrapper, leaving other tabs and results", 
   assert.ok(!p.visible("#mode"));
   for (const id of ["#all", "#images", "#result", "#hdtb"])
     assert.ok(p.visible(id));
-  p.toggle(false);
+  await p.toggle(false);
   assert.ok(p.visible("#mode"));
 });
 
@@ -201,9 +134,9 @@ test("dynamically rendered AI Mode and changing tab URLs", async (t) => {
     );
     assert.equal(await p.count(), 1);
     assert.ok(p.visible("article a"));
-    p.toggle(false);
+    await p.toggle(false);
     assert.equal(p.doc.querySelectorAll("[data-antiai-overview]").length, 0);
-    p.toggle(true);
+    await p.toggle(true);
     assert.equal(await p.count(), 1);
   });
 });
@@ -219,7 +152,7 @@ test("optional mode ignores articles, links, forms and unrelated controls", asyn
   );
   assert.equal(await p.count(), 2);
   assert.ok(!p.visible("#ask"));
-  p.toggle(false);
+  await p.toggle(false);
   await new Promise((resolve) => setImmediate(resolve));
   assert.ok(p.visible("#ask"));
 });
@@ -232,7 +165,7 @@ test("YouTube badge hides its card but not a title or a camera label", async (t)
   );
   assert.equal(await p.count(), 1);
   assert.ok(p.visible("#plain") && !p.visible("#marked"));
-  p.toggle(false);
+  await p.toggle(false);
   assert.ok(p.visible("#marked"));
 });
 test("Watch page pauses a marked video, restores on reuse and ignores recommendations", async (t) => {
@@ -341,7 +274,7 @@ test("spoiler keeps the player size, reveals once and resets on the next video",
   await Promise.resolve();
   assert.equal(await p.count(), 1);
   assert.ok(overlay());
-  p.toggle(false);
+  await p.toggle(false);
   assert.ok(!overlay() && !player.hasAttribute("data-antiai-covered"));
 });
 test("AI video starts at zero volume and the prior volume returns after navigation", async (t) => {
@@ -410,7 +343,7 @@ test("YouTube Shorts screenshot: three AI topics hidden and three unrelated vide
     titles.map((_, i) => p.visible("#clip" + i)),
     [false, true, false, true, true, false],
   );
-  p.toggle(false);
+  await p.toggle(false);
   assert.equal(await p.count(), 0);
 });
 test("Topic filters only the title of standard cards and handles title replacement", async (t) => {
@@ -439,7 +372,7 @@ test("Web: assistant role and explicit badges fold independently, ordinary quote
   );
   assert.equal(await p.count(), 2);
   assert.ok(p.visible("#safe") && !p.visible("#answer") && !p.visible("#post"));
-  p.doc.querySelector("[data-antiai-web-ui]").click();
+  p.doc.querySelector("[data-antiai-action=reveal]").click();
   assert.equal(await p.count(), 1);
   assert.ok(p.visible("#answer"));
   await p.toggle(false);

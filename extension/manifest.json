@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AntiAI",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Filter AI-labeled media, assistant replies, and AI features. Review uncertain matches before revealing them.",
   "browser_specific_settings": {
     "gecko": {
@@ -34,12 +34,14 @@
         "https://www.google.co.uk/search*"
       ],
       "js": [
+        "shared/reasons.js",
         "shared/settings.js",
         "core/filter-engine.js",
         "core/page-controller.js",
         "actions/hide.js",
         "platforms/google/overview-detector.js",
         "platforms/google/ai-mode-detector.js",
+        "platforms/web-adapters.js",
         "platforms/web.js",
         "platforms/google/start.js"
       ],
@@ -62,6 +64,7 @@
         "https://www.instagram.com/*"
       ],
       "js": [
+        "shared/reasons.js",
         "shared/settings.js",
         "core/filter-engine.js",
         "core/page-controller.js",
@@ -71,6 +74,7 @@
         "platforms/video-evidence.js",
         "platforms/youtube-feed.js",
         "platforms/youtube-topics.js",
+        "platforms/web-adapters.js",
         "platforms/web.js",
         "platforms/sites.js"
       ],

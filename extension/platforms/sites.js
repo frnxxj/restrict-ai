@@ -78,6 +78,7 @@
   const site = sites[location.hostname];
   if (!site) return;
   class SiteDetector {
+    reason = "feature";
     constructor(selectors) {
       this.selector = selectors.join(",");
     }
@@ -105,7 +106,7 @@
   );
   const controller = new PageController(
     engine,
-    new Settings(browser.storage),
+    new Settings(browser.storage, location.hostname),
     browser.runtime,
     [
       "id",

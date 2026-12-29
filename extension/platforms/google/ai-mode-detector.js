@@ -1,5 +1,6 @@
 "use strict";
 globalThis.AntiAI.GoogleAiModeDetector = class GoogleAiModeDetector {
+  reason = "feature";
   #navigation =
     '#hdtb, #top_nav, #bqHHPb, nav, [role="navigation"], [role="tablist"]';
   #label = /^(?:режим ии|ai mode)$/iu;

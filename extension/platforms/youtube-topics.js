@@ -2,6 +2,7 @@
 
 // Topic matching is independent of YouTube's content provenance badge.
 globalThis.AntiAI.YouTubeTopics = class YouTubeTopics {
+  reason = "videoTopic";
   #enabled = false;
   #cards =
     globalThis.AntiAI.YouTubeFeed.cards +

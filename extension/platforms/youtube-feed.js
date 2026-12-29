@@ -1,6 +1,7 @@
 "use strict";
 
 globalThis.AntiAI.YouTubeFeed = class YouTubeFeed {
+  reason = "badge";
   #notices = new globalThis.AntiAI.VideoNotices();
   #cards = new Map();
   #near = new Set();
@@ -40,6 +41,9 @@ globalThis.AntiAI.YouTubeFeed = class YouTubeFeed {
 
   get warnings() {
     return this.#notices.warnings;
+  }
+  get matches() {
+    return this.#notices.matches;
   }
   setEnabled(on) {
     this.#enabled = on;

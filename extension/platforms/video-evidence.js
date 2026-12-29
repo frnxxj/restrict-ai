@@ -98,6 +98,19 @@ globalThis.AntiAI.VideoNotices = class VideoNotices {
   get warnings() {
     return [...this.#shown.values()].filter((state) => !state.revealed).length;
   }
+  get matches() {
+    const reasons = {
+      topic: "videoTopic",
+      tags: "videoTopic",
+      cover: "cover",
+      image: "cover",
+      partial: "partial",
+      badge: "badge",
+    };
+    return [...this.#shown.values()]
+      .filter((state) => !state.revealed)
+      .map(({ key }) => ({ reason: reasons[key.split(":")[1]], hide: false }));
+  }
   sync(next) {
     for (const [card, state] of this.#shown) {
       const item = next.get(card);

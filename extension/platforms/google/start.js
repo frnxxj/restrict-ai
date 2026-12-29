@@ -14,7 +14,7 @@ if (location.pathname === "/search") {
   );
   new PageController(
     engine,
-    new Settings(browser.storage),
+    new Settings(browser.storage, location.hostname),
     browser.runtime,
     [
       "aria-label",
